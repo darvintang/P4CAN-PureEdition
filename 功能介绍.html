@@ -122,7 +122,7 @@
   <div class="wrap">
     <div class="eyebrow">P4-CAN · 纯净版</div>
     <h1>固件功能介绍</h1>
-    <p class="lead">这块小板子是插在车上读三路 CAN 的，然后把特斯拉原本锁住的几个功能放开、再补一些原车没有的便利功能。下面按模块把每个开关干什么、怎么触发，一次说清。</p>
+    <p class="lead">这块小板子是插在车上读三路 CAN 的，然后把车厂原本锁住的几个功能放开、再补一些原车没有的便利功能。下面按模块把每个开关干什么、怎么触发，一次说清。</p>
     <div class="meta">
       <span class="chip">版本 v3.29.3</span>
       <span class="chip">C6v3 / C5v3</span>
@@ -204,12 +204,12 @@
         <p class="desc">车不再按路牌自己降速，巡航速度以你设的为准。</p>
       </div>
       <div class="item">
-        <div class="name"><span>隐藏 FSD 界面</span><span class="badge need">P 挡停稳才改</span></div>
-        <p class="desc">只留 EAP 的界面，把 FSD 相关的入口藏起来。</p>
+        <div class="name"><span>隐藏高阶辅助界面</span><span class="badge need">P 挡停稳才改</span></div>
+        <p class="desc">只留基础辅助的界面，把高阶辅助的入口藏起来。</p>
       </div>
       <div class="item">
         <div class="name"><span>改写权益等级</span></div>
-        <p class="desc">界面里直接选等级：<b>2 · EAP</b> 或 <b>3 · FSD</b>，改完车机界面的功能入口跟着变。</p>
+        <p class="desc">界面里直接选等级：<b>2 · 增强辅助</b> 或 <b>3 · 高阶辅助</b>，改完车机界面的功能入口跟着变。</p>
         <div class="tail"><b>注意：</b>这是改车机显示的权益等级，不改变车辆实际授权，属于自用测试范畴。</div>
       </div>
     </div>
@@ -393,7 +393,7 @@
     <div class="secHead"><span class="no">08</span><h2>使用注意</h2></div>
     <ol class="tips">
       <li><b>C6 的包和 C5 的包不能互换。</b>刷错了设备起不来，只能插 USB 救回来。不确定自己哪块板，看原来刷的是哪份。</li>
-      <li><b>涉及车机界面的改动</b>（隐藏 FSD 界面、改写权益等级）都要 P 挡停稳后才会生效。</li>
+      <li><b>涉及车机界面的改动</b>（隐藏高阶辅助界面、改写权益等级）都要 P 挡停稳后才会生效。</li>
       <li><b>召唤解锁和自动换挡属于高风险功能</b>，第一次用建议空旷场地、低速试。</li>
       <li><b>灯光类的开关是往车身发指令</b>，停车离车前记得关掉。</li>
       <li>大部分开关点一下只是<b>存了设置</b>，真正的指令靠手势、AP 状态或车速触发，想确认有没有发出去看「报文发送 · TX」。</li>
@@ -406,5 +406,14 @@
   </footer>
 
 </div>
+  <section id="legal">
+    <div class="secHead"><span class="no">09</span><h2>免责声明</h2></div>
+    <div class="note warn">
+      <p style="margin:0 0 8px"><b>本固件与任何汽车制造商均无关联，未获得其授权或认可。</b>文中出现的车型、功能名称仅用于说明兼容范围，相关商标归各自权利人所有。</p>
+      <p style="margin:0 0 8px">本项目仅供个人在自己拥有或合法使用的车辆上学习研究使用，<b>不得用于商业销售、二次分发或任何违法用途</b>。</p>
+      <p style="margin:0">修改车辆行为可能影响原厂质保、年检与道路安全，使用前请自行确认符合当地法律法规，并承担由此产生的一切后果。</p>
+    </div>
+  </section>
+
 </body>
 </html>
