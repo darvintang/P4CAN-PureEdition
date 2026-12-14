@@ -36,23 +36,23 @@
 
 ## 二、界面预览
 
-手机连上板子的热点、打开配置页，看到的就是下面这些界面（版本 v3.29.3）。
+手机连上板子的热点、打开配置页，看到的就是下面这些界面（版本 v3.29.3）。首次启动或重置配置后会先进入「选择车辆」页，选好车型保存即自动重启。
 
 <table>
   <tr>
+    <td align="center"><img src="assets/ui-setup.png" width="240"><br><sub>首次配置 · 选择车辆</sub></td>
     <td align="center"><img src="assets/ui-home.png" width="240"><br><sub>首页 · 车况 / 三路 CAN / 电池</sub></td>
     <td align="center"><img src="assets/ui-set-1.png" width="240"><br><sub>设置 · 外观 / 车型 / OTA</sub></td>
-    <td align="center"><img src="assets/ui-set-2.png" width="240"><br><sub>设置 · 热点 / 中继</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="assets/ui-set-2.png" width="240"><br><sub>设置 · 热点 / 中继</sub></td>
     <td align="center"><img src="assets/ui-set-3.png" width="240"><br><sub>设置 · 域名过滤 / 引脚编辑</sub></td>
     <td align="center"><img src="assets/ui-set-4.png" width="240"><br><sub>设置 · 蓝牙 / 弱供电 / 重启</sub></td>
-    <td align="center"><img src="assets/ui-more-1.png" width="240"><br><sub>更多功能 · 智驾核心</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="assets/ui-more-1.png" width="240"><br><sub>更多功能 · 智驾核心</sub></td>
     <td align="center"><img src="assets/ui-more-2.png" width="240"><br><sub>更多功能 · 灯光 / 换挡 / 维修</sub></td>
     <td align="center"><img src="assets/ui-about.png" width="240"><br><sub>关于 · 版本与来源</sub></td>
-    <td align="center"></td>
   </tr>
 </table>
 
