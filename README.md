@@ -22,12 +22,37 @@
 | `firmware/P4CAN-C5-OTA.bin` | C5 协处理器的 OTA 包，网页刷写用 |
 | `firmware/P4CAN-C5-FULL.bin` | C5 全量包，线刷用 |
 | `功能介绍.html` | 图文版功能介绍 |
+| `assets/` | 手机端界面截图（README 预览用） |
 
 **C6 和 C5 的包不能互换。** 刷错设备起不来，只能插 USB 救回来。
 
 ---
 
-## 二、功能概览
+## 二、界面预览
+
+手机连上板子的热点、打开配置页，看到的就是下面这些界面（版本 v3.29.3）。
+
+<table>
+  <tr>
+    <td align="center"><img src="assets/ui-home.png" width="240"><br><sub>首页 · 车况 / 三路 CAN / 电池</sub></td>
+    <td align="center"><img src="assets/ui-set-1.png" width="240"><br><sub>设置 · 外观 / 车型 / OTA</sub></td>
+    <td align="center"><img src="assets/ui-set-2.png" width="240"><br><sub>设置 · 热点 / 中继</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/ui-set-3.png" width="240"><br><sub>设置 · 域名过滤 / 引脚编辑</sub></td>
+    <td align="center"><img src="assets/ui-set-4.png" width="240"><br><sub>设置 · 蓝牙 / 弱供电 / 重启</sub></td>
+    <td align="center"><img src="assets/ui-more-1.png" width="240"><br><sub>更多功能 · 智驾核心</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/ui-more-2.png" width="240"><br><sub>更多功能 · 灯光 / 换挡 / 维修</sub></td>
+    <td align="center"><img src="assets/ui-about.png" width="240"><br><sub>关于 · 版本与来源</sub></td>
+    <td align="center"></td>
+  </tr>
+</table>
+
+---
+
+## 三、功能概览
 
 **7 个模块、34 个开关**：
 
@@ -92,7 +117,7 @@
 
 ---
 
-## 三、刷写说明
+## 四、刷写说明
 
 **OTA（推荐）**
 
@@ -110,7 +135,7 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 四、编译
+## 五、编译
 
 工程在 `src/P4-CAN-Universal-v3.29.3`，依赖 **ESP32 Arduino core 3.3.12**。
 
@@ -123,7 +148,7 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 五、注意事项
+## 六、注意事项
 
 - **C6 / C5 固件包不可互换**
 - 涉及车机界面的改动都要 **P 挡停稳**后生效
@@ -133,7 +158,7 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 六、上游项目
+## 七、上游项目
 
 | 项 | 内容 |
 | --- | --- |
@@ -144,7 +169,7 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 七、免责声明
+## 八、免责声明
 
 - **本项目与任何汽车制造商均无关联，未获得其授权、认可或支持。** 仓库中出现的车型、功能名称仅用于说明兼容范围，相关商标、服务标记归各自权利人所有。
 - 本项目仅供**个人在自己拥有或合法使用的车辆上学习、研究**使用，**禁止用于商业销售、二次分发或任何违法用途**。
