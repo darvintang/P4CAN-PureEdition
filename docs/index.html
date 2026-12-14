@@ -135,7 +135,7 @@
   }
 </style>
 </head>
-<body>
+<body id="top">
 <style>
   .sitebar{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.94);
     backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--hair)}
@@ -158,15 +158,26 @@
 
 <!-- ===== 头部 ===== -->
 <header class="top">
-  <div class="wrap">
-    <div class="eyebrow">P4-CAN · 纯净版</div>
-    <h1>固件功能介绍</h1>
-    <p class="lead">这块小板子是插在车上读三路 CAN 的，然后把车厂原本锁住的几个功能放开、再补一些原车没有的便利功能。下面按模块把每个开关干什么、怎么触发，一次说清。</p>
-    <div class="meta">
-      <span class="chip">版本 v3.29.3</span>
-      <span class="chip">C6v3 / C5v3</span>
-      <span class="chip">板型 ESP32-P4 · 32 MB</span>
-      <span class="chip">2026-12-14</span>
+  <div class="wrap heroWrap">
+    <div class="heroText">
+      <div class="eyebrow">P4-CAN · 纯净版</div>
+      <h1>固件功能介绍</h1>
+      <p class="lead">这块小板子是插在车上读三路 CAN 的，然后把车厂原本锁住的几个功能放开、再补一些原车没有的便利功能。下面按模块把每个开关干什么、怎么触发，一次说清。</p>
+      <div class="meta">
+        <span class="chip">版本 v3.29.3</span>
+        <span class="chip">C6v3 / C5v3</span>
+        <span class="chip">板型 ESP32-P4 · 32 MB</span>
+        <span class="chip">2026-12-14</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">下载固件</a>
+        <a class="btn ghost" href="#ui">先看界面</a>
+      </div>
+    </div>
+    <div class="heroArt">
+      <img class="p1" src="assets/ui-setup.png" alt="首次配置页" width="750">
+      <img class="p2" src="assets/ui-home.png" alt="首页" width="750">
+      <img class="p3" src="assets/ui-set-1.png" alt="设置页" width="750">
     </div>
   </div>
 </header>
@@ -192,8 +203,10 @@
       <a href="#data">车辆与数据</a>
       <a href="#net">网络</a>
       <a href="#sys">系统与维护</a>
+      <a href="#log">更新记录</a>
       <a href="#tips">使用注意</a>
     </div>
+    <span class="fade"></span>
   </nav>
 
   <!-- ===== 界面预览 ===== -->
@@ -448,9 +461,27 @@
     </div>
   </section>
 
-  <!-- ===== 8 注意 ===== -->
+  <!-- ===== 8 更新记录 ===== -->
+  <section id="log">
+    <div class="secHead"><span class="no">08</span><h2>更新记录</h2></div>
+    <p class="secSub">最近这次改了什么，按时间倒序；更早的提交在仓库里可查。</p>
+    <div class="card">
+      <ul class="log">
+        <li>
+          <span class="v">v3.29.3</span><span class="d">2026-12-14</span>
+          <p>优化重启拆成两条讲：<b>模块比车机先开机</b>（上车少一次重启）、<b>P 挡停车被动补发</b>（P 挡频繁重启也压住）；选车页加「三路 CAN 引脚」自动检测；界面按车型中性化改写，车型只分 A–E 五类。</p>
+        </li>
+        <li>
+          <span class="v">v3.29.3 之前</span><span class="d">上游基础</span>
+          <p>三路 CAN 驱动、灯光控制、自动换挡、网络与网页 OTA 这些底层能力来自上游项目；本仓库在上游基础上做中文文案、去品牌化、版本裁剪和 C6 / C5 双固件重编。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 9 注意 ===== -->
   <section id="tips">
-    <div class="secHead"><span class="no">08</span><h2>使用注意</h2></div>
+    <div class="secHead"><span class="no">09</span><h2>使用注意</h2></div>
     <ol class="tips">
       <li><b>C6 的包和 C5 的包不能互换。</b>刷错了设备起不来，只能插 USB 救回来。不确定自己哪块板，看原来刷的是哪份。</li>
       <li><b>涉及车机界面的改动</b>（隐藏高阶辅助界面、改写权益等级）都要 P 挡停稳后才会生效。</li>
@@ -461,19 +492,144 @@
   </section>
 
   <footer>
-    P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3 功能说明 · 2026-12-14<br>
-    内容按固件设置页逐项核对整理；功能以实际刷入版本为准。<br><a href="https://github.com/ldchenzee/P4CAN-PureEdition">源码仓库</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">固件下载</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition#readme">使用说明</a>
+    <div><b>P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3</b> · 本页最后更新 2026-12-15</div>
+    <div>内容按固件设置页逐项核对整理；功能以实际刷入版本为准，未接车时数据位显示「—」。</div>
+    <div><a href="https://github.com/ldchenzee/P4CAN-PureEdition">源码仓库</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">固件下载</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition#readme">使用说明</a> · <a href="#top">回到顶部 ↑</a></div>
+    <div class="src">底层能力以上游 <a href="https://github.com/06066060606060/P4can-universal-unlock">06066060606060/P4can-universal-unlock</a> 为基础整理；本项目与任何汽车制造商均无关联。</div>
   </footer>
 
-</div>
+  <!-- ===== 10 免责 ===== -->
   <section id="legal">
-    <div class="secHead"><span class="no">09</span><h2>免责声明</h2></div>
+    <div class="secHead"><span class="no">10</span><h2>免责声明</h2></div>
     <div class="note warn">
       <p style="margin:0 0 8px"><b>本固件与任何汽车制造商均无关联，未获得其授权或认可。</b>文中出现的车型、功能名称仅用于说明兼容范围，相关商标归各自权利人所有。</p>
       <p style="margin:0 0 8px">本项目仅供个人在自己拥有或合法使用的车辆上学习研究使用，<b>不得用于商业销售、二次分发或任何违法用途</b>。</p>
       <p style="margin:0">修改车辆行为可能影响原厂质保、年检与道路安全，使用前请自行确认符合当地法律法规，并承担由此产生的一切后果。</p>
     </div>
   </section>
+
+</div>
+
+<style>
+  /* ---------- 首屏双栏 ---------- */
+  .heroWrap{display:grid;grid-template-columns:1.06fr .94fr;gap:26px;align-items:center}
+  .heroArt{position:relative;height:330px}
+  .heroArt img{position:absolute;border-radius:20px;border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 20px 46px rgba(2,18,42,.42)}
+  .heroArt .p1{width:146px;left:2%;top:36px;transform:rotate(-7deg)}
+  .heroArt .p2{width:172px;left:32%;top:4px;z-index:3}
+  .heroArt .p3{width:146px;right:2%;top:40px;transform:rotate(7deg)}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:999px;
+    font-size:14px;font-weight:700;text-decoration:none;transition:.16s}
+  .btn.primary{background:#fff;color:#0b4f9c;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(0,0,0,.26)}
+  .btn.ghost{color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .btn.ghost:hover{background:rgba(255,255,255,.14)}
+
+  /* ---------- 锚点导航右缘渐隐 ---------- */
+  nav.jump{position:relative}
+  nav.jump .fade{position:absolute;right:-16px;top:0;bottom:0;width:46px;pointer-events:none;display:none;
+    background:linear-gradient(90deg,rgba(246,247,249,0),rgba(246,247,249,.98) 60%)}
+
+  /* ---------- 预览统一比例 + 悬停 ---------- */
+  .uiGrid figure{transition:transform .18s,box-shadow .18s;cursor:zoom-in;display:flex;flex-direction:column}
+  .uiGrid figure:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,24,40,.13)}
+  .uiGrid img{aspect-ratio:9 / 16;object-fit:cover;object-position:top center}
+  .uiGrid figcaption{margin-top:auto;display:flex;align-items:center;justify-content:center}
+
+  /* ---------- 放大查看 ---------- */
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(8,12,20,.93);display:none;
+    align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px}
+  .lb.on{display:flex}
+  .lb img{max-width:min(92vw,520px);max-height:78vh;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.55)}
+  .lb .cap{color:#dbe3f0;font-size:13px}
+  .lb button{position:absolute;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);
+    color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .lb .x{top:18px;right:20px;width:40px;height:40px;font-size:20px;line-height:1}
+  .lb .prev,.lb .next{top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:22px;line-height:1}
+  .lb .prev{left:14px}.lb .next{right:14px}
+
+  /* ---------- 更新记录 ---------- */
+  .log{list-style:none;margin:0;padding:0}
+  .log li{position:relative;margin-left:8px;padding:0 0 16px 20px;border-left:2px solid rgba(10,111,216,.18)}
+  .log li:last-child{border-left-color:transparent;padding-bottom:0}
+  .log li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;
+    background:var(--blue);box-shadow:0 0 0 3px rgba(10,111,216,.12)}
+  .log .v{font-weight:800;font-size:14.5px}
+  .log .d{color:var(--muted);font-size:12.5px;font-weight:600;margin-left:8px}
+  .log p{margin:4px 0 0;font-size:13.5px;line-height:1.72;color:var(--ink2)}
+
+  /* ---------- 页脚补充 ---------- */
+  footer .src{margin-top:6px;opacity:.85}
+  footer a{color:var(--blue);text-decoration:none}
+
+  /* ---------- 回到顶部 ---------- */
+  .toTop{position:fixed;right:18px;bottom:22px;z-index:120;width:44px;height:44px;border-radius:50%;
+    background:#fff;border:1px solid var(--hair);box-shadow:0 10px 24px rgba(16,24,40,.16);
+    color:var(--blue);font-size:18px;text-decoration:none;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:.2s}
+  .toTop.on{opacity:1;pointer-events:auto}
+
+  @media (max-width:860px){
+    .heroWrap{grid-template-columns:1fr;gap:6px}
+    .heroArt{height:240px;margin-top:10px}
+    .heroArt .p1{width:98px;left:0;top:26px}
+    .heroArt .p2{width:116px;left:29%;top:0}
+    .heroArt .p3{width:98px;right:0;top:30px}
+  }
+  @media (max-width:640px){
+    .sitebar .wrap{gap:8px;padding:8px 0}
+    .sitebar b{font-size:13px}
+    .sitebar a{font-size:13px;padding:3px 6px}
+    nav.jump .fade{display:block}
+    .uiGrid{grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 6px}
+    .uiGrid figure{border-radius:10px}
+    .uiGrid figcaption{padding:6px 4px;font-size:11px;line-height:1.45}
+    .stat b{font-size:21px}
+    .lb img{max-width:86vw;max-height:72vh}
+    .toTop{right:12px;bottom:14px;width:40px;height:40px}
+  }
+</style>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <button class="x" id="lbX" aria-label="关闭">×</button>
+  <button class="prev" id="lbP" aria-label="上一张">‹</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <button class="next" id="lbN" aria-label="下一张">›</button>
+</div>
+<a class="toTop" id="toTop" href="#top" aria-label="回到顶部">↑</a>
+
+<script>
+(function(){
+  var figs = [].slice.call(document.querySelectorAll('.uiGrid figure'));
+  var lb = document.getElementById('lb'), im = document.getElementById('lbImg'), cp = document.getElementById('lbCap'), i = 0;
+  function show(k){
+    if(!figs.length) return;
+    i = (k + figs.length) % figs.length;
+    var f = figs[i];
+    im.src = f.querySelector('img').src;
+    cp.textContent = f.querySelector('figcaption').textContent;
+    lb.classList.add('on'); lb.setAttribute('aria-hidden','false');
+  }
+  function hide(){ lb.classList.remove('on'); lb.setAttribute('aria-hidden','true'); }
+  figs.forEach(function(f,k){ f.addEventListener('click', function(){ show(k); }); });
+  document.getElementById('lbX').onclick = hide;
+  document.getElementById('lbP').onclick = function(e){ e.stopPropagation(); show(i-1); };
+  document.getElementById('lbN').onclick = function(e){ e.stopPropagation(); show(i+1); };
+  lb.addEventListener('click', function(e){ if(e.target === lb || e.target === im) hide(); });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('on')) return;
+    if(e.key === 'Escape') hide();
+    if(e.key === 'ArrowLeft') show(i-1);
+    if(e.key === 'ArrowRight') show(i+1);
+  });
+  var tt = document.getElementById('toTop');
+  function onScroll(){ if(window.scrollY > 600){ tt.classList.add('on'); } else { tt.classList.remove('on'); } }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+})();
+</script>
 
 </body>
 </html>
