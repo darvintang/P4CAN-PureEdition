@@ -10,7 +10,7 @@
 
 **English**：Firmware for an ESP32-P4 based three-channel CAN bus module — built-in web UI, OTA firmware update, C6/C5 coprocessor variants. Full source and prebuilt images included. For personal study and research only; not affiliated with, endorsed by, or supported by any vehicle manufacturer.
 
-> 图文版介绍见 [`功能介绍.html`](./功能介绍.html)。
+> 图文版介绍（在线可直接看）：[https://ldchenzee.github.io/P4CAN-PureEdition/](https://ldchenzee.github.io/P4CAN-PureEdition/)；独立单页源文件在仓库根目录 `功能介绍.html`（浏览器打开即用）。
 
 > **本项目与任何汽车制造商均无关联，未获其授权或认可。** 文中出现的车型与功能名称仅用于说明兼容范围，相关商标归各自权利人所有。
 
