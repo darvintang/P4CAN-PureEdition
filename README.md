@@ -1,5 +1,17 @@
 # P4-CAN 纯净版
 
+[![Release](https://img.shields.io/github/v/release/ldchenzee/P4CAN-PureEdition?label=release&color=2f81f7)](https://github.com/ldchenzee/P4CAN-PureEdition/releases)
+[![Stars](https://img.shields.io/github/stars/ldchenzee/P4CAN-PureEdition?color=e3b341)](https://github.com/ldchenzee/P4CAN-PureEdition/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/ldchenzee/P4CAN-PureEdition)](https://github.com/ldchenzee/P4CAN-PureEdition/commits/main)
+[![Board](https://img.shields.io/badge/ESP32--P4-32MB%20Flash-8957e5)](https://github.com/ldchenzee/P4CAN-PureEdition#readme)
+[![Docs](https://img.shields.io/badge/docs-online-2ea44f)](https://ldchenzee.github.io/P4CAN-PureEdition/)
+
+**一块插在车上、能上网也能自己刷的三路 CAN 板子。** 手机连板子热点就能看车况、控灯光、调辅助、刷固件，不用拆机、不用连线。
+
+<a href="https://ldchenzee.github.io/P4CAN-PureEdition/"><img src="assets/social-preview.png" width="100%" alt="P4-CAN 纯净版 · ESP32-P4 三路 CAN 车载模块"></a>
+
+**快速入口**：[在线文档](https://ldchenzee.github.io/P4CAN-PureEdition/) · [界面预览](#二界面预览) · [功能清单](#三功能概览) · [刷写说明](#四刷写说明) · [常见问题](#七常见问题faq) · [下载固件](https://github.com/ldchenzee/P4CAN-PureEdition/releases)
+
 **版本 v3.29.3 · C6v3 / C5v3** · 板型 ESP32-P4（32 MB Flash）· 2026-12-14
 
 一套车载 CAN 模块固件：读取车身三路 CAN，提供车况显示、灯光控制、换挡辅助、网络配置和 OTA 升级等功能。本仓库包含**完整源码**和**可刷写的固件包**。
@@ -197,7 +209,15 @@ A：不行。本项目仅供个人在自有车辆上学习研究，禁止商用�
 
 ---
 
-## 八、上游项目
+## 八、觉得好用就留个脚印
+
+- 右上角点个 **Star** ⭐ —— 这是这个项目被更多人看到最直接的办法
+- 装了之后有问题、想加功能，去 [Discussions](https://github.com/ldchenzee/P4CAN-PureEdition/discussions) 说一声，比开 Issue 更随意
+- 建议先在你自己的车型下试，把实测结果写进 Discussion，别人搜同款车就能直接看到
+
+---
+
+## 九、上游项目
 
 | 项 | 内容 |
 | --- | --- |
@@ -209,7 +229,7 @@ A：不行。本项目仅供个人在自有车辆上学习研究，禁止商用�
 
 ---
 
-## 九、免责声明
+## 十、免责声明
 
 - **本项目与任何汽车制造商均无关联，未获得其授权、认可或支持。** 仓库中出现的车型、功能名称仅用于说明兼容范围，相关商标、服务标记归各自权利人所有。
 - 本项目仅供**个人在自己拥有或合法使用的车辆上学习、研究**使用，**禁止用于商业销售、二次分发或任何违法用途**。
