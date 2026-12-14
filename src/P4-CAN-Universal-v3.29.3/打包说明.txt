@@ -1,0 +1,45 @@
+P4-CAN 源码包说明
+
+打包时间：2026-12-09
+工程版本：V3.29.3-C6v3（`P4-CAN-Universal-v3.29.3.ino` 里的 `FW_VERSION`）
+当前代码包含的最新改动：
+1. 离车泊入：`0x293` 的泊车请求写在第 4 字节高 4 位；原车已选 1~4 方向时沿用原车方向，否则发开始码 12；原车请求 9（等待开始）不再拦截。
+2. 离车泊入：原车帧断流 2 秒才算故障、发送 1.5 秒看门狗、故障相位也允许中止、中止立即补发 7。
+3. 脉冲喇叭：`0x3C2` 只有 mux 0 才刷新方向盘按键状态，第三路 CAN 也接入了按键观察。
+
+包内有什么
+
+顶层是完整可编译工程：
+- `P4-CAN-Universal-v3.29.3.ino`：入口
+- `vehicle_logic.h`：各功能状态机（离车泊入、脉冲喇叭、召唤、自动换挡等）
+- `can_runtime.h` / `can_core.h`：CAN 收发与总线调度
+- `web_api.h`：设备网页接口
+- `dashboard_source.html`：页面源码（改样式改这里）
+- `index_html.h`：页面烘焙后的压缩结果，由 `bake_src329.py` 生成，不要手改
+- `away_park_pure.h` / `horn_repeat_pure.h`：泊车与喇叭的纯逻辑（可单测）
+- `assets` / `fonts` / `lighting` / `automatic_shift` / `src` / `third_party` / `tests` / `tools`：资源、字体、灯光、换挡、测试与工具
+- `SOURCE_BASELINE.json`、`SOURCE_NOTES.md`、`CHANGELOG.md`、`VALIDATION.md`：基线与校验记录
+
+`工具脚本`（放在 D:\p4build 根目录使用，路径按你机器实际情况调整）：
+- `bake_src329.py`：把 `dashboard_source.html` 烘焙进 `index_html.h`
+- `audit_build_preflight.py`：编译前全功能开关与页面一致性校验
+- `build_c6v3_329.ps1`：编译 C6v3（32MB 分区）出 OTA 与 FULL
+- `patch_translate_ui.py`：页面汉化补丁
+
+包里没有什么（有意排除）
+
+- `build/`：编译中间产物和旧固件，72.5 MB，重新编译会自动生成
+- 所有 `.bak / _bak / .pre_trans / .en_backup / bak12` 备份文件：共 84 个，14.3 MB，历史版本留在原机 D:\p4build，不在包内
+- 逆向参考包（`D:\p4build\rev-p230`）、DBC 参考文件（`D:\p4build\ref_dbc`）、抓包日志与预览页：这些不属于本工程
+
+安全边界（本工程现状，供接手的人知道）
+
+- 离车泊入保留原车“开始 / 中止”链路；`simulationMask` 不再单独做开关，跟随离车泊入总开关自动开启/关闭。
+- 人离开座位后原车仍按自己的安全逻辑退出泊车，这是原车行为，不是本包的 bug。
+
+校验
+
+同包 `SHA256SUMS.txt` 列出包内每个文件的校验值。
+
+
+- 已移植 simulationMask：离车泊入总开关打开时自动开启，关闭时自动停止，页面只显示“已打开/已关闭”，不再单独提供开关。运行阶段基于原车 0x30A / 0x3A1 模板模拟安全带、座椅占用和驾驶门关闭，并按 2 ms 补发、更新计数器与校验。

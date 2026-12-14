@@ -1,0 +1,69 @@
+#pragma once
+// 开机引脚自检：用当前配置的三对引脚各做一次 listen-only 采样，只统计收到的帧数。
+// 不发送任何 CAN 帧、不写 NVS、不改业务引脚；必须在任何 p4CanInstall 之前调用，
+// 采样结束后立即卸载，业务控制器仍由后面的正常流程安装。
+#include <driver/twai.h>
+#include "can_gpio.h"
+
+struct P4CanProbeRow {
+  uint8_t bus = 0;
+  int8_t tx = -1;
+  int8_t rx = -1;
+  uint32_t frames = 0;
+  uint16_t windowMs = 0;
+  bool ok = false;
+};
+
+static P4CanProbeRow p4CanProbeRows[P4_CAN_COUNT];
+static bool p4CanProbeDone = false;
+static uint32_t p4CanProbeAtMs = 0;
+
+static void p4CanProbeOne(uint8_t bus, uint16_t windowMs) {
+  P4CanProbeRow &row = p4CanProbeRows[bus];
+  row.bus = bus;
+  row.tx = (int8_t)p4CanTxPins[bus];
+  row.rx = (int8_t)p4CanRxPins[bus];
+  row.frames = 0;
+  row.windowMs = 0;
+  row.ok = false;
+  if (row.tx < 0 || row.rx < 0 || row.tx == row.rx) return;
+
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT_V2(
+      bus, (gpio_num_t)p4CanTxPins[bus], (gpio_num_t)p4CanRxPins[bus],
+      TWAI_MODE_LISTEN_ONLY);
+  g.rx_queue_len = 32;
+  g.tx_queue_len = 1;
+  g.alerts_enabled = 0;
+  twai_timing_config_t t = TWAI_TIMING_CONFIG_500KBITS();
+  twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  twai_handle_t h = nullptr;
+  if (twai_driver_install_v2(&g, &t, &f, &h) != ESP_OK) return;
+  if (twai_start_v2(h) != ESP_OK) {
+    twai_driver_uninstall_v2(h);
+    return;
+  }
+
+  const uint32_t start = millis();
+  while (millis() - start < windowMs) {
+    twai_message_t msg;
+    while (twai_receive_v2(h, &msg, 0) == ESP_OK && row.frames < 100000u) ++row.frames;
+    vTaskDelay(pdMS_TO_TICKS(2));
+  }
+  row.windowMs = (uint16_t)(millis() - start);
+  row.ok = row.frames > 0;
+  twai_stop_v2(h);
+  twai_driver_uninstall_v2(h);
+}
+
+static void p4CanProbeAtBoot(uint16_t windowMs = 400) {
+  p4CanProbeDone = false;
+  for (uint8_t bus = 0; bus < P4_CAN_COUNT; ++bus) {
+    p4CanProbeOne(bus, windowMs);
+    P4CAN_SERIAL_PRINTF("[GPIO PROBE] CAN%u TX%d RX%d frames=%lu %ums %s\n", bus + 1,
+        (int)p4CanProbeRows[bus].tx, (int)p4CanProbeRows[bus].rx,
+        (unsigned long)p4CanProbeRows[bus].frames, (unsigned)p4CanProbeRows[bus].windowMs,
+        p4CanProbeRows[bus].ok ? "FLOW" : "SILENT");
+  }
+  p4CanProbeAtMs = millis();
+  p4CanProbeDone = true;
+}

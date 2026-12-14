@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P4-CAN 纯净版 · 功能介绍</title>
+<style>
+  :root{
+    --blue:#0a6fd8;--blue-d:#0857a8;--ink:#111418;--ink2:#3c424b;
+    --muted:#6b7280;--hair:rgba(60,60,67,.14);--bg:#f6f7f9;--card:#fff;
+    --warn:#d93026;--ok:#1a9c5b;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- 头部 ---------- */
+  header.top{
+    background:linear-gradient(160deg,#0a6fd8 0%,#0b4f9c 55%,#0a3f7d 100%);
+    color:#fff;padding:44px 0 38px;
+  }
+  header.top .wrap{padding-bottom:0}
+  .eyebrow{font-size:12px;letter-spacing:.22em;font-weight:700;opacity:.78;text-transform:uppercase}
+  h1{margin:10px 0 8px;font-size:34px;line-height:1.18;font-weight:800;letter-spacing:-1px}
+  .lead{margin:0;font-size:15px;line-height:1.75;opacity:.9;max-width:620px}
+  .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-block;padding:5px 11px;border-radius:999px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);
+    font-size:12.5px;font-weight:600;
+  }
+
+  /* ---------- 概览数字 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-22px 0 0}
+  .stat{
+    background:var(--card);border:1px solid var(--hair);border-radius:16px;
+    padding:14px 12px;box-shadow:var(--shadow);text-align:center;
+  }
+  .stat b{display:block;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.5px}
+  .stat span{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:600}
+
+  /* ---------- 导航 ---------- */
+  nav.jump{
+    position:sticky;top:0;z-index:20;margin:22px 0 4px;
+    background:rgba(246,247,249,.86);backdrop-filter:blur(14px) saturate(160%);
+    border-bottom:1px solid var(--hair);
+  }
+  .jumpIn{display:flex;gap:6px;overflow-x:auto;padding:9px 0;scrollbar-width:none}
+  .jumpIn::-webkit-scrollbar{display:none}
+  .jumpIn a{
+    flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--hair);
+    background:#fff;color:var(--ink2);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;
+  }
+  .jumpIn a:active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+  /* ---------- 区块 ---------- */
+  section{margin-top:34px;scroll-margin-top:64px}
+  .secHead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .secHead .no{
+    font-size:12px;font-weight:800;color:var(--blue);
+    background:rgba(10,111,216,.1);border-radius:6px;padding:2px 7px;
+  }
+  .secSub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+
+  .card{
+    background:var(--card);border:1px solid var(--hair);border-radius:18px;
+    padding:6px 18px;box-shadow:var(--shadow);margin-bottom:12px;
+  }
+  .item{padding:13px 0;border-bottom:1px solid var(--hair)}
+  .item:last-child{border-bottom:0}
+  .name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15.5px;font-weight:700}
+  .badge{
+    font-size:11px;font-weight:700;padding:1.5px 7px;border-radius:5px;
+    background:rgba(217,48,38,.1);color:var(--warn);letter-spacing:.02em;
+  }
+  .badge.need{background:rgba(10,111,216,.1);color:var(--blue)}
+  .badge.opt{background:rgba(26,156,91,.1);color:var(--ok)}
+  .desc{margin:5px 0 0;color:var(--ink2);font-size:13.8px;line-height:1.72}
+  .tail{margin-top:6px;font-size:12.8px;color:var(--muted)}
+  .tail b{color:var(--ink2);font-weight:600}
+
+  /* 图文式小卡（信息类） */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mini{
+    background:var(--card);border:1px solid var(--hair);border-radius:16px;
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  .mini h3{margin:0 0 4px;font-size:15px;font-weight:700}
+  .mini p{margin:0;font-size:13.3px;line-height:1.7;color:var(--ink2)}
+
+  .note{
+    background:#fff;border:1px solid var(--hair);border-left:3px solid var(--blue);
+    border-radius:12px;padding:13px 16px;margin:12px 0;font-size:13.6px;color:var(--ink2);
+  }
+  .note.warn{border-left-color:var(--warn)}
+  .note b{color:var(--ink)}
+
+  ol.tips{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:13.8px;line-height:1.85}
+  ol.tips li{margin-bottom:4px}
+
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--hair);color:var(--muted);font-size:12.5px;line-height:1.8}
+
+  @media (max-width:640px){
+    h1{font-size:27px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .card{padding:4px 15px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 头部 ===== -->
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">P4-CAN · 纯净版</div>
+    <h1>固件功能介绍</h1>
+    <p class="lead">这块小板子是插在车上读三路 CAN 的，然后把特斯拉原本锁住的几个功能放开、再补一些原车没有的便利功能。下面按模块把每个开关干什么、怎么触发，一次说清。</p>
+    <div class="meta">
+      <span class="chip">版本 v3.29.3</span>
+      <span class="chip">C6v3 / C5v3</span>
+      <span class="chip">板型 ESP32-P4 · 32 MB</span>
+      <span class="chip">2026-12-14</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 概览 ===== -->
+  <div class="stats">
+    <div class="stat"><b>7</b><span>功能模块</span></div>
+    <div class="stat"><b>34</b><span>可调开关</span></div>
+    <div class="stat"><b>3</b><span>路 CAN 通道</span></div>
+    <div class="stat"><b>500k</b><span>每路速率 bit/s</span></div>
+  </div>
+
+  <!-- ===== 导航 ===== -->
+  <nav class="jump">
+    <div class="jumpIn">
+      <a href="#smart">智驾核心</a>
+      <a href="#light">灯光功能</a>
+      <a href="#gear">自动换挡</a>
+      <a href="#boot">优化重启</a>
+      <a href="#data">车辆与数据</a>
+      <a href="#net">网络</a>
+      <a href="#sys">系统与维护</a>
+      <a href="#tips">使用注意</a>
+    </div>
+  </nav>
+
+  <!-- ===== 1 智驾核心 ===== -->
+  <section id="smart">
+    <div class="secHead"><span class="no">01</span><h2>智驾核心</h2></div>
+    <p class="secSub">辅助驾驶相关的能力放开，一共 17 个开关。改动都要在 P 挡停稳后才会真正生效。</p>
+
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>辅助变道</span><span class="badge opt">默认开</span></div>
+        <p class="desc">在 AP 里打转向灯，车自己把这一把变道做完，不用手扶方向盘配合。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>增强辅助</span><span class="badge opt">默认开</span></div>
+        <p class="desc">只有被控车能用。开它的时候会自动带上「优化重启」，等于给车机做一层保护。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>召唤解锁</span><span class="badge need">需先开增强辅助</span><span class="badge">危险</span></div>
+        <p class="desc">放开智能召唤的距离限制。只在空旷场地试，人不要站在车头车尾。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>红绿灯启停</span></div>
+        <p class="desc">停车线前自己停住等，绿灯再走。下级还有两个开关：<b>只开 AP 时才管事</b>、<b>高速禁用</b>（上了高速自动跳过红绿灯判断）。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>免确认变道</span></div>
+        <p class="desc">AP / NOA 建议变道时直接执行，不用再按方向盘确认。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>取消变道提醒</span></div>
+        <p class="desc">变道进行到一半想反悔，按一下主驾驶车门上的按键就取消。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>NAG 提醒抑制</span></div>
+        <p class="desc">压掉方向盘「请握方向盘」的提醒。抑制方式有三档可选：<b>扭矩回显</b>、<b>TSL9</b>、<b>扭矩+滚轮</b>；下面还能单独控制：停车时暂停、忽略 AP 状态。</p>
+        <div class="tail"><b>说明：</b>忽略 AP 状态只影响 AP 发不发指令，安全条件不变。</div>
+      </div>
+      <div class="item">
+        <div class="name"><span>ISA 提醒抑制</span></div>
+        <p class="desc">只在 AP 激活时去掉超速的嘟嘟声，不接管限速本身。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>关闭驾驶员监控</span></div>
+        <p class="desc">关掉舱内摄像头对驾驶员的盯人检测。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>关闭视觉限速控制</span></div>
+        <p class="desc">车不再按路牌自己降速，巡航速度以你设的为准。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>隐藏 FSD 界面</span><span class="badge need">P 挡停稳才改</span></div>
+        <p class="desc">只留 EAP 的界面，把 FSD 相关的入口藏起来。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>改写权益等级</span></div>
+        <p class="desc">界面里直接选等级：<b>2 · EAP</b> 或 <b>3 · FSD</b>，改完车机界面的功能入口跟着变。</p>
+        <div class="tail"><b>注意：</b>这是改车机显示的权益等级，不改变车辆实际授权，属于自用测试范畴。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2 灯光功能 ===== -->
+  <section id="light">
+    <div class="secHead"><span class="no">02</span><h2>灯光功能</h2></div>
+    <p class="secSub">5 个灯光玩法。有拨杆的老款和无拨杆的新款，触发手势不一样，开关里写的就是你这款的操作。</p>
+
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>强制远光</span></div>
+        <p class="desc">只在 AP 状态下生效。有杆车推一次远光开关；无杆车长按 2.5 秒打开，再长按一次关闭。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>远光爆闪</span></div>
+        <p class="desc">有杆车连拉三次远光键；无杆车短按三次，再一次关闭闪。闪烁速度可选<b>快 / 慢</b>。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>鸣笛爆闪</span></div>
+        <p class="desc">点一下喇叭闪两下，按住喇叭就一直闪，用来提醒前车。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>后雾灯爆闪</span></div>
+        <p class="desc">长按右滚轮、同时左滚轮向下滚，后雾灯连闪 20 下。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>动态刹车灯</span></div>
+        <p class="desc">D 挡且车速 8 km/h 以上，踩刹车时刹车灯闪动。触发强度可选<b>轻踩 / 深踩</b>，轻踩就闪、还是踩深了才闪。</p>
+      </div>
+    </div>
+    <div class="note">灯光类的开关都是<b>发指令给车身</b>，不是直接改车机设置。所以下车前记得关掉，别留一个爆闪在路上。</div>
+  </section>
+
+  <!-- ===== 3 自动换挡 ===== -->
+  <section id="gear">
+    <div class="secHead"><span class="no">03</span><h2>自动换挡</h2></div>
+    <p class="secSub">卡片右上角是总开关。条件够了才换挡，任何时候都要留意仪表上的实际挡位。</p>
+
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>要求驾驶员系安全带</span><span class="badge opt">默认开</span></div>
+        <p class="desc">系好安全带才允许自动换挡，P 挡操作不受这个限制。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>允许不持续踩刹车换挡</span></div>
+        <p class="desc">原车要求一直踩着刹车才能换挡，开了这个就不用一直踩着。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>踩刹车打方向换挡</span><span class="badge opt">默认开</span></div>
+        <p class="desc">D / R 之间打方向转够角度就互换；P 挡左转挂 D、右转挂 R。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>P 挡打方向换挡</span><span class="badge opt">默认开</span></div>
+        <p class="desc">单独控制 P 挡这一路的打方向换挡，不想在 P 挡误触发就关它。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>按障碍物信号换挡</span></div>
+        <p class="desc">看超声波障碍物的距离信号自动选挡，窄位挪车用。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>换挡前检查方向盘方向</span><span class="badge opt">默认开</span></div>
+        <p class="desc">方向盘的方向要和要挂的挡位对上才换，防止方向打反了还挂挡。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>启用滚轮换挡</span></div>
+        <p class="desc">拨方向盘滚轮才换挡，适合不想靠打方向触发的人。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>低速踩刹车后可用滚轮换挡一次</span><span class="badge opt">默认开</span></div>
+        <p class="desc">低速踩一脚刹车，就授权一次滚轮换挡，换完要重新踩。</p>
+      </div>
+    </div>
+    <div class="note warn"><b>安全提醒：</b>自动换挡是辅助，不是自动挡逻辑。倒车、窄位、坡道起步这些场景，手放在挡位上自己确认更稳。</div>
+  </section>
+
+  <!-- ===== 4 优化重启 ===== -->
+  <section id="boot">
+    <div class="secHead"><span class="no">04</span><h2>优化重启</h2></div>
+    <p class="secSub">解决「插上模块后车机偶尔自己重启」的老毛病。</p>
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>开机补发 + P 挡保活</span><span class="badge opt">默认开</span></div>
+        <p class="desc">模块开机后先补发 10 帧，P 挡状态下持续保活，让车机觉得模块一直都在，减少重启。<b>断电也记得设置</b>，但前提是「增强辅助」已经打开。</p>
+        <div class="tail"><b>能看的数据：</b>补发成功 / 失败 / 让位次数、开机补发次数、上次复位原因、累计欠压、本次已补帧数与上限（40 帧）、原车帧数。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5 车辆与数据 ===== -->
+  <section id="data">
+    <div class="secHead"><span class="no">05</span><h2>车辆与数据</h2></div>
+    <p class="secSub">首页实时读到的车况，以及排查问题用的抓包工具。</p>
+
+    <div class="grid2">
+      <div class="mini">
+        <h3>车辆状态</h3>
+        <p>车速、挡位、电量、续航、控制器温度、运行时长，一眼看全。三路 CAN 分别是车身 / 底盘 / 扩展，当前是否在线都有标记。</p>
+      </div>
+      <div class="mini">
+        <h3>电池健康</h3>
+        <p>显示当前满包容量、初始满包容量和健康度百分比。初始值第一次读到就自动存下来，之后一直拿它当基准。</p>
+      </div>
+      <div class="mini">
+        <h3>引脚编辑</h3>
+        <p>三路 CAN 的收发引脚都能自己改，还能「自动检测」推荐一组。可选的脚由固件限定（0–5、7–13、20–23、26–53），收发不能同脚、三路不能复用。存完重新初始化。</p>
+      </div>
+      <div class="mini">
+        <h3>车辆配置</h3>
+        <p>记录当前车型和 CAN 路由。换车型会自动存盘并重启；第一次开机、配置出错或搬老数据时，会自动跳回选车页。</p>
+      </div>
+      <div class="mini">
+        <h3>抓包</h3>
+        <p>三路分别抓，只看不发。环形缓冲 16384 帧，可以停止、清空、下载 CSV，排查偶发问题很实用。</p>
+      </div>
+      <div class="mini">
+        <h3>报文发送 · TX</h3>
+        <p>看每个开关到底发没发出去：已发出、被拦下、只存配置，三种结果分开记。点开关只存设置、要靠手势或车况才真正发指令的，会标成「仅配置」。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6 网络 ===== -->
+  <section id="net">
+    <div class="secHead"><span class="no">06</span><h2>网络</h2></div>
+    <p class="secSub">板子自己开热点给你连，也能当中继把车上的网分出来。</p>
+
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>Wi-Fi 热点</span></div>
+        <p class="desc">板子自己开热点，手机连上就能开配置页。地址默认 <b>192.168.4.1</b>，可以一键切成 <b>100.100.1.1</b>，切换后设备自动重启。</p>
+        <div class="tail"><b>两个附属开关：</b>连接后自动打开配置页（连上热点自动弹登录页，开了会关掉联网检测）；联网检测（让手机不再提示「无网络」）。</div>
+      </div>
+      <div class="item">
+        <div class="name"><span>Wi-Fi 中继</span></div>
+        <p class="desc">把家里的 Wi-Fi 接进来，让热点和家里网络同时在线。可以「搜索附近 Wi-Fi」点选，存好后重启也还在。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>中继域名过滤</span></div>
+        <p class="desc">按域名放行或拦截，有黑名单、白名单两种模式，每行一个域名（含子域），单条最多 3500 字。改完设备要断开重连一次。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7 系统与维护 ===== -->
+  <section id="sys">
+    <div class="secHead"><span class="no">07</span><h2>系统与维护</h2></div>
+    <p class="secSub">升级、维修、外观和恢复出厂。</p>
+
+    <div class="card">
+      <div class="item">
+        <div class="name"><span>固件 · OTA 更新</span></div>
+        <p class="desc">页面上直接选 <b>.bin</b> 文件上传刷写，只刷程序区，动不了启动程序和存储分区。刷完自动重启，配置都还在。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>维修模式</span></div>
+        <p class="desc">手动触发一次维修指令，发一次，不重复发。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>界面主题</span></div>
+        <p class="desc">浅色 / 深色两套皮肤，白天晚上看着都舒服。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>蓝牙功能</span></div>
+        <p class="desc">S3XY 按钮的蓝牙通道，默认是关的，开了按钮才能用。下面有「扫描配对」找附近设备。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>弱供电模式</span></div>
+        <p class="desc">车上取电不稳或者怕亏电时打开：Wi-Fi 功率降到 19.5 dBm、CPU 降频到 400 MHz，功耗明显下降。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>重启 / 重置</span></div>
+        <p class="desc"><b>重启</b>只是重启，配置一点不动；<b>重置</b>会清空所有设置，回到第一次选车那个页面。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8 注意 ===== -->
+  <section id="tips">
+    <div class="secHead"><span class="no">08</span><h2>使用注意</h2></div>
+    <ol class="tips">
+      <li><b>C6 的包和 C5 的包不能互换。</b>刷错了设备起不来，只能插 USB 救回来。不确定自己哪块板，看原来刷的是哪份。</li>
+      <li><b>涉及车机界面的改动</b>（隐藏 FSD 界面、改写权益等级）都要 P 挡停稳后才会生效。</li>
+      <li><b>召唤解锁和自动换挡属于高风险功能</b>，第一次用建议空旷场地、低速试。</li>
+      <li><b>灯光类的开关是往车身发指令</b>，停车离车前记得关掉。</li>
+      <li>大部分开关点一下只是<b>存了设置</b>，真正的指令靠手势、AP 状态或车速触发，想确认有没有发出去看「报文发送 · TX」。</li>
+    </ol>
+  </section>
+
+  <footer>
+    P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3 功能说明 · 2026-12-14<br>
+    内容按固件设置页逐项核对整理；功能以实际刷入版本为准。
+  </footer>
+
+</div>
+</body>
+</html>

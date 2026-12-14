@@ -1,0 +1,20 @@
+C6v3 编译参数（Arduino IDE / arduino-cli 通用）
+================================================
+开发板      : ESP32-P4（ChipVariant=postv3）
+Arduino核   : 3.3.12
+Flash       : 32MB
+分区方案    : app5M_fat24M_32MB
+PSRAM       : 启用
+USB模式     : Hardware CDC
+CDC on boot : 启用
+Flash模式   : QIO
+
+FQBN 完整字符串：
+esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app5M_fat24M_32MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio
+
+对应的 arduino-cli 命令：
+arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=postv3,FlashSize=32M,PartitionScheme=app5M_fat24M_32MB,PSRAM=enabled,USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio" .
+
+说明：
+- 分区表由上面的 PartitionScheme 决定，不来自源码目录里的 partitions.csv
+- 附带的 partitions.csv / sdkconfig 是从这次实际编译的构建目录里取出来的，仅供核对
