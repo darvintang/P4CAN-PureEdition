@@ -6,6 +6,8 @@
 
 **关键词**：ESP32-P4 · ESP32P4 · ESP32 · CAN 总线 · CAN bus · 三路 CAN · 500 kbit/s · 车载 CAN 模块 · Arduino · ESP-IDF · 网页配置页 · OTA 升级 · 固件编译 · 车身诊断 · 嵌入式
 
+> 🌐 在线介绍页：[https://ldchenzee.github.io/P4CAN-PureEdition/](https://ldchenzee.github.io/P4CAN-PureEdition/)　|　📦 固件下载：[Releases](https://github.com/ldchenzee/P4CAN-PureEdition/releases)
+
 **English**：Firmware for an ESP32-P4 based three-channel CAN bus module — built-in web UI, OTA firmware update, C6/C5 coprocessor variants. Full source and prebuilt images included. For personal study and research only; not affiliated with, endorsed by, or supported by any vehicle manufacturer.
 
 > 图文版介绍见 [`功能介绍.html`](./功能介绍.html)。
