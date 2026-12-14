@@ -4,6 +4,10 @@
 
 一套车载 CAN 模块固件：读取车身三路 CAN，提供车况显示、灯光控制、换挡辅助、网络配置和 OTA 升级等功能。本仓库包含**完整源码**和**可刷写的固件包**。
 
+**关键词**：ESP32-P4 · ESP32P4 · ESP32 · CAN 总线 · CAN bus · 三路 CAN · 500 kbit/s · 车载 CAN 模块 · Arduino · ESP-IDF · 网页配置页 · OTA 升级 · 固件编译 · 车身诊断 · 嵌入式
+
+**English**：Firmware for an ESP32-P4 based three-channel CAN bus module — built-in web UI, OTA firmware update, C6/C5 coprocessor variants. Full source and prebuilt images included. For personal study and research only; not affiliated with, endorsed by, or supported by any vehicle manufacturer.
+
 > 图文版介绍见 [`功能介绍.html`](./功能介绍.html)。
 
 > **本项目与任何汽车制造商均无关联，未获其授权或认可。** 文中出现的车型与功能名称仅用于说明兼容范围，相关商标归各自权利人所有。
@@ -158,7 +162,35 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 七、上游项目
+## 七、常见问题（FAQ）
+
+**Q：这块板子接哪几路 CAN？速率多少？**
+A：三路，分别是车身 CAN、底盘 CAN、扩展 CAN，默认都是 500 kbit/s，引脚可在「设置 → 引脚编辑」里改。
+
+**Q：刷固件要多久？配置会丢吗？**
+A：网页 OTA 只刷程序区，8–15 秒自动重启，热点名、密码、开关状态都保留；全量线刷会连启动程序一起覆盖，配置需要重设。
+
+**Q：C6 的包能刷到 C5 的板上吗？**
+A：不能。两个包里的协处理器固件不同，刷错设备起不来，只能插 USB 重新线刷。
+
+**Q：编译环境是什么？**
+A：ESP32 Arduino core **3.3.12**，目标芯片 ESP32-P4，Flash 32 MB，分区 `app5M_fat24M_32MB`；工程目录名必须和 `.ino` 同名。
+
+**Q：编译时提示找不到 sketch 目录？**
+A：arduino-cli 需要在源码目录里执行，脚本里先 `cd` 到 `src/P4-CAN-Universal-v3.29.3` 再编译。
+
+**Q：开机多久能用网页？**
+A：实测从上电到热点可连、网页能打开约 6 秒；CAN 车控部分 0.3 秒左右就开始工作。
+
+**Q：热点连上了但打不开页面？**
+A：默认地址 `192.168.4.1`，如果改过就试 `100.100.1.1`；手机若提示「无网络」选「继续使用」即可。
+
+**Q：能装在商用车辆或对外提供吗？**
+A：不行。本项目仅供个人在自有车辆上学习研究，禁止商用与二次分发，详见下方免责声明。
+
+---
+
+## 八、上游项目
 
 | 项 | 内容 |
 | --- | --- |
@@ -170,7 +202,7 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 ---
 
-## 八、免责声明
+## 九、免责声明
 
 - **本项目与任何汽车制造商均无关联，未获得其授权、认可或支持。** 仓库中出现的车型、功能名称仅用于说明兼容范围，相关商标、服务标记归各自权利人所有。
 - 本项目仅供**个人在自己拥有或合法使用的车辆上学习、研究**使用，**禁止用于商业销售、二次分发或任何违法用途**。
