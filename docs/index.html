@@ -346,11 +346,15 @@
   <!-- ===== 4 优化重启 ===== -->
   <section id="boot">
     <div class="secHead"><span class="no">04</span><h2>优化重启</h2></div>
-    <p class="secSub">解决「插上模块后车机偶尔自己重启」的老毛病。</p>
+    <p class="secSub">模块比车机起得快、P 挡停车被动补发，专治上车和 P 挡的反复重启。</p>
     <div class="card">
       <div class="item">
-        <div class="name"><span>开机补发 + P 挡保活</span><span class="badge opt">默认开</span></div>
-        <p class="desc">模块开机后先补发 10 帧，P 挡状态下持续保活，让车机觉得模块一直都在，减少重启。<b>断电也记得设置</b>，但前提是「增强辅助」已经打开。</p>
+        <div class="name"><span>模块比车机先开机</span><span class="badge opt">默认开</span></div>
+        <p class="desc">模块上电 6 秒能开网页、0.3 秒就开始发帧，车机还在启动阶段模块已经就位，并先补发 10 帧。<b>上车这一步就少一次重启</b>：车机起来时看到的是一条本来就在的总线，不会因为「模块掉线」再重来一遍。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>P 挡停车被动补发</span><span class="badge opt">默认开</span></div>
+        <p class="desc">P 挡停着的时候跟着车机的节奏被动补帧（单次上限 40 帧），不用靠反复重启续命，<b>P 挡频繁重启的问题就压下去了</b>。<b>断电也记得设置</b>，前提是「增强辅助」已经打开。</p>
         <div class="tail"><b>能看的数据：</b>补发成功 / 失败 / 让位次数、开机补发次数、上次复位原因、累计欠压、本次已补帧数与上限（40 帧）、原车帧数。</div>
       </div>
     </div>
