@@ -1014,7 +1014,7 @@ body.setup-active .setupScreen{display:flex}
     <div class="card">
       <div class="cardHead"><div><h2><i class="ci a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 18h5.2M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.5.4.9 1 .9 1.7V17h5.6v-1.6c0-.7.4-1.3.9-1.7A6 6 0 0 0 12 3Z"/></svg></i>灯光功能</h2></div></div>
       <div class="row">
-        <div class="lbl">强制远光<span class="hint" id="apHbHint">仅 AP · 有杆推一次开关；无杆长按 2.5 秒，再长按一次关</span></div>
+        <div class="lbl">强制远光<span class="hint" id="apHbHint">仅 AP · 有杆推一次开关；无杆长按 1.5 秒，再长按一次关</span></div>
         <button class="sw" id="apHbSw" data-frame="强制远光"></button>
       </div>
 
@@ -1031,6 +1031,10 @@ body.setup-active .setupScreen{display:flex}
       <div class="row">
         <div class="lbl">鸣笛爆闪<span class="hint" id="hsHornHint">点一下闪两下 · 按住一直闪</span></div>
         <button class="sw" id="hsHornSw" data-frame="鸣笛爆闪" aria-label="鸣笛爆闪"></button>
+      </div>
+      <div class="row">
+        <div class="lbl">近光跟随<span class="hint" id="hsLowHint">闪远光时近光跟着亮灭</span></div>
+        <button class="sw" id="hsLowSw" data-frame="近光跟随" aria-label="近光跟随"></button>
       </div>
       <div class="row">
 <div class="lbl">后雾灯爆闪<span class="hint" id="hsFogHint">长按右滚轮+左滚轮下滚 20 闪</span></div>
@@ -2477,9 +2481,10 @@ body.setup-active .setupScreen{display:flex}
     if (hsSpeedBox) hsSpeedBox.value = String(hsMs <= 50 ? 50 : 70);
     // 爆闪只有 0x249 一路：有杆车拉左拨杆，无杆车按方向盘远光键，落到的都是同一条
     // 报文，所以页面不再提供触发方式选项。
-    txt('apHbHint', '仅 AP · 有杆推一次开关；无杆长按 2.5 秒，再长按一次关');
+    txt('apHbHint', '仅 AP · 有杆推一次开关；无杆长按 1.5 秒，再长按一次关');
     txt('hsPulseHint', '拉（按）三次远光键打开・再拉（按）一次关闭');
     setSw('hsHornSw', !!(S.lighting && S.lighting.hornFlash));
+    setSw('hsLowSw', !!(S.lighting && S.lighting.lowBeamFollow));
     setSw('hsFogSw', !!(S.lighting && S.lighting.rearFogStrobe));
     // 动态刹车灯：右边开关管开/关，左边下拉选轻踩还是深踩。
     const bm = Number(light.dynamicBrakeMode || 0);
@@ -2681,12 +2686,17 @@ bindToggle('doorCancelSw', async (on) => {
 
     bindToggle('hsStrobeSw', async (on) => {
       await jpost('/api/lighting/update?highBeamStrobe=' + (on ? 1 : 0));
-      return { kind: '仅配置', frame: '远光爆闪', note: on ? '已授权 · 1.5 秒内三连（拉杆 / 短按）启动' : '关闭远光爆闪' };
+      return { kind: '仅配置', frame: '远光爆闪', note: on ? '已授权 · 连续三下（拉杆 / 短按）启动' : '关闭远光爆闪' };
     }, refreshMoreAll);
 
     bindToggle('hsHornSw', async (on) => {
       await jpost('/api/lighting/update?hornFlash=' + (on ? 1 : 0));
       return { kind: '仅配置', frame: '鸣笛爆闪', note: on ? '鸣笛时远光同步闪' : '关闭鸣笛爆闪' };
+    }, refreshMoreAll);
+
+    bindToggle('hsLowSw', async (on) => {
+      await jpost('/api/lighting/update?lowBeamFollow=' + (on ? 1 : 0));
+      return { kind: '仅配置', frame: '近光跟随', note: on ? '闪远光时近光同步亮灭' : '关闭近光跟随' };
     }, refreshMoreAll);
 
     bindToggle('hsFogSw', async (on) => {

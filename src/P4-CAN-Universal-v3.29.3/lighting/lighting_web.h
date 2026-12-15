@@ -5,6 +5,7 @@ static String lightingStatsJson() {
   const bool ap = lightingPermission, strobe = lightingStrobe;
   const bool horn = lightingHornFlash, hornRun = lightingState.horn.active;
   const bool rearFogStrobe = lightingRearFogStrobe;
+  const bool lowBeamFollow = lightingLowBeamFollowStrobe;
   const bool fogLampOn = lightingState.fogLamp == LIGHTING_3E3_ON
       && lightingState.fogLampMs != 0u
       && (uint32_t)(millis() - lightingState.fogLampMs) <= 1500u;
@@ -28,6 +29,7 @@ static String lightingStatsJson() {
   j += ",\"hornFlash\":"; j += horn ? "true" : "false";
   j += ",\"hornRunning\":"; j += hornRun ? "true" : "false";
   j += ",\"rearFogStrobe\":"; j += rearFogStrobe ? "true" : "false";
+  j += ",\"lowBeamFollow\":"; j += lowBeamFollow ? "true" : "false";
   j += ",\"pilotMode\":"; j += rearFogStrobe ? "1" : "0";
   j += ",\"rearFogLampOn\":"; j += fogLampOn ? "true" : "false";
   j += ",\"dynamicBrakeMode\":"; j += String((unsigned)mode);
@@ -64,6 +66,7 @@ static void httpLightingUpdate() {
   const bool wasAp = lightingPermission, wasStrobe = lightingStrobe;
   bool ap = wasAp, strobe = wasStrobe, horn = lightingHornFlash;
   bool rearFog = lightingRearFogStrobe;
+  bool lowBeam = lightingLowBeamFollowStrobe;
   uint8_t mode = lightingBrakeMode;
   uint8_t src = lightingHsSource;
   uint16_t half = lightingHsHalfMs;
@@ -72,7 +75,8 @@ static void httpLightingUpdate() {
   if (!server.hasArg("apForcedHighBeam") && !server.hasArg("highBeamStrobe") &&
       !server.hasArg("dynamicBrakeMode") && !server.hasArg("pulseSource") &&
       !server.hasArg("hsSpeed") && !server.hasArg("hornFlash") &&
-      !server.hasArg("rearFogStrobe") && !server.hasArg("pilotMode")) {
+      !server.hasArg("rearFogStrobe") && !server.hasArg("pilotMode") &&
+      !server.hasArg("lowBeamFollow")) {
     server.send(400, "application/json", "{\"error\":\"no-setting\"}");
     return;
   }
@@ -94,6 +98,10 @@ static void httpLightingUpdate() {
   }
   if (server.hasArg("hornFlash") && !httpBoolArg("hornFlash", horn)) {
     server.send(400, "application/json", "{\"error\":\"invalid-horn-flash\"}");
+    return;
+  }
+  if (server.hasArg("lowBeamFollow") && !httpBoolArg("lowBeamFollow", lowBeam)) {
+    server.send(400, "application/json", "{\"error\":\"invalid-low-beam-follow\"}");
     return;
   }
   if (server.hasArg("pulseSource")) {
@@ -123,7 +131,7 @@ static void httpLightingUpdate() {
   // 车型不再参与校验：有杆推拨杆、无杆长按远光键，运行时按「有没有 0x249」自己分流。
   // 老代码会拿 activeTurnSignalVariant 卡一道，焕新款被配成无杆就直接 409，
   // 表现就是开关点了没反应——那个门已经拆掉。
-  if (!lightingSettingsSave(ap, mode, strobe, src, half, horn, rearFog)) {
+  if (!lightingSettingsSave(ap, mode, strobe, src, half, horn, rearFog, lowBeam)) {
     server.send(503, "application/json", "{\"error\":\"save-failed-or-busy\"}");
     return;
   }

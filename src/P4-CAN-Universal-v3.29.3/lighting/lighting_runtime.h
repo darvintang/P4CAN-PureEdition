@@ -60,7 +60,7 @@ struct LightingRuntime {
   // 无拨杆（焕新款）方向盘远光键：上一次电平、最后一次边沿、0x3E9 爆闪最后发送时刻
   bool prevHbBtn = false;
   uint32_t hbBtnMs = 0;
-  // 长按判定：按住满 1 秒切一次强制远光；本次按住只切一次，松开复位。
+  // 长按判定：按住满 1.5 秒切一次强制远光；本次按住只切一次，松开复位。
   uint32_t hbDownMs = 0;
   bool hbLongFired = false;
   uint32_t hs3e9LastMs = 0;
@@ -69,6 +69,9 @@ struct LightingRuntime {
   bool hs3e9Level = false;  // 上一次已经发出去的电平
   bool lastHornPullSent = false; // 上一次经 0x249 发出去的喇叭电平
   bool horn3e9Sent = false;      // 无拨杆款：上一次在 0x3E9 里写过喇叭电平
+  // 无拨杆款 0x3E9 是否还在「请求远光」状态。停闪时要靠它补一帧关，
+  // 否则 0x3E9 上最后写的那个「亮」会一直留着（参考固件 v3.35.3 的收尾方式）。
+  bool hs3e9WasSent = false;
   uint8_t fogLamp = LIGHTING_3E3_SNA;
   uint32_t fogLampMs = 0;
 };
@@ -78,14 +81,19 @@ static LightingRuntime lightingState;
 static bool lightingPermission = false;   // apForcedHighBeam
 static bool lightingStrobe = false;       // highBeamStrobe
 static bool lightingHornFlash = false;    // hornFlash：鸣笛爆闪
+// 近光跟随爆闪（照参考固件 v3.35.3）：闪远光时让近光一起亮灭，
+// 落到 0x3E9 d0[1:0] 和 0x3C2 d6 bit4 两处。默认关，行为与旧固件一致。
+static bool lightingLowBeamFollowStrobe = false;
 static bool lightingRearFogStrobe = false; // 后雾灯手势爆闪：按住右滚轮 + 左滚轮下滚，闪 20 次
 // 脉冲远光固定走 0x249 一条路：焕新款无拨杆的方向盘远光键在车端同样落成
 // 0x249 的 PULL 帧，所以「有杆 / 无杆」不需要选、也不该分流。此变量只为
 // 旧页面和旧 NVS 兼容保留，运行时恒为 1。
 static uint8_t lightingHsSource = 1;
 // 无拨杆车：方向盘远光键按住满这么久，切一次 AP 强制远光（再按住又会切回来）。
-// 2.5 秒取自原版对无杆车的说明；车机自己的常亮长按也在这个时长之后接管。
-static constexpr uint32_t LIGHTING_AP_HB_LONGPRESS_MS = 2500u;
+// 2026-12-15 按参考固件（v3.35.3）改成 1.5 秒：那边单次长按 1500 ms 就锁存，
+// 2.5 秒在实车上要按太久，和「连按三下爆闪」放一起也容易分不清。
+// 长按到达阈值后本次按住不再计入三连，所以两套手势不会互相误触发。
+static constexpr uint32_t LIGHTING_AP_HB_LONGPRESS_MS = 1500u;
 // 脉冲远光的半周期（ms）：50 / 70 可选，70 是原本的固定值。
 // 2026-12-09 删除 100 ms 慢档：实车没反应。
 static uint16_t lightingHsHalfMs = LIGHTING_HS2_HOLD_MS;
@@ -128,6 +136,8 @@ static void lightingSettingsLoad() {
   // 这里不再回读，避免旧配置里存过的「无拨杆」把主通路关掉。
   // 后雾灯手势爆闪的总开关放在 lighting2 的 bit16（旧固件这里是 0；任何非 0 都当开）。
   lightingRearFogStrobe = ((raw2 >> 24) == 0xA5u) && (((raw2 >> 16) & 0x07u) != 0u);
+  // bit20：近光跟随爆闪（参考固件 v3.35.3 的选项）。旧固件这里是 0，默认关。
+  lightingLowBeamFollowStrobe = ((raw2 >> 24) == 0xA5u) && ((raw2 & 0x100000u) != 0u);
   // lighting2：高字节 0xA5 是格式标记，低 16 位才是半周期毫秒。
   // 旧写法把 0x100 标记塞在同一 16 位里，读侧会把 70 读成 326 再退回 70，
   // 结果任何速度都存不住；这里按新格式读，旧格式（无 0xA5）宽容当裸值。
@@ -139,13 +149,14 @@ static void lightingSettingsLoad() {
 
 static bool lightingSettingsSave(bool permission, uint8_t brakeMode, bool strobe,
                                  uint8_t hsSource, uint16_t hsHalfMs, bool hornFlash,
-                                 bool rearFogStrobe) {
+                                 bool rearFogStrobe, bool lowBeamFollow) {
   if (brakeMode > 2u || hsSource > 2u || !canTxBarrierMutex ||
       xSemaphoreTake(canTxBarrierMutex, pdMS_TO_TICKS(100)) != pdTRUE) return false;
   const uint32_t value = 0x100u | (permission ? 1u : 0u)
       | ((uint32_t)brakeMode << 1) | (strobe ? 0x80u : 0u)
       | ((uint32_t)hsSource << 4) | (hornFlash ? 0x40u : 0u);
-  const uint32_t value2 = 0xA5000000u | (rearFogStrobe ? 0x10000u : 0u) | (uint32_t)hsHalfMs;
+  const uint32_t value2 = 0xA5000000u | (rearFogStrobe ? 0x10000u : 0u)
+      | (lowBeamFollow ? 0x100000u : 0u) | (uint32_t)hsHalfMs;
   Preferences p; bool saved = false;
   if (p.begin("features", false)) {
     saved = p.putUInt("lighting", value) == sizeof(uint32_t)
@@ -160,6 +171,9 @@ static bool lightingSettingsSave(bool permission, uint8_t brakeMode, bool strobe
     if (!strobe) {
       lightingHs2ResetPure(lightingState.hs2);
       lightingHsTriplePullResetPure(lightingState.hsGesture);
+      // 关开关时别把「还欠一帧关」的状态抹掉：0x3E9 那边靠 hs3e9WasSent 补关帧，
+      // 0x3C2 这边靠 hs3e9Release 补灭帧。清了就等于把灯停在「亮」那拍。
+      if (lightingState.hs3e9WasSent) lightingState.hs3e9Release = true;
     }
     if (!hornFlash) {
       lightingHornFlashResetPure(lightingState.horn);
@@ -187,6 +201,7 @@ static bool lightingSettingsSave(bool permission, uint8_t brakeMode, bool strobe
     // 触发方式已取消：hsSource 参数只为旧接口兼容，不再写回运行时。
     lightingStrobe = strobe; lightingHornFlash = hornFlash;
     lightingRearFogStrobe = rearFogStrobe;
+    lightingLowBeamFollowStrobe = lowBeamFollow;
     lightingHsHalfMs = lightingHs2SanitizeHalfPure(hsHalfMs);
     portEXIT_CRITICAL(&lightingSettingsMux);
   }
@@ -195,6 +210,13 @@ static bool lightingSettingsSave(bool permission, uint8_t brakeMode, bool strobe
 }
 
 // （脉冲远光的走法判定已删除：整条爆闪只有 0x249 一路，见 observe 里的注释。）
+
+// 这台车有没有左拨杆（0x249）。只看车型配置，不看总线上有没有收到 0x249：
+// 无杆车（Juniper / Highland）如果被网关转发过一帧 0x249，用帧判断会把
+// 它误认成有杆车，按键通路整段失效，这也是之前无杆款全哑的原因之一。
+static inline bool lightingStalkCarNow() {
+  return activeTurnSignalVariant == TURN_SIGNAL_STALK;
+}
 
 static void lightingObserve(uint8_t bus, uint32_t id, uint8_t dlc, const uint8_t *data,
                             uint32_t epoch, uint32_t ms) {
@@ -319,7 +341,7 @@ static void lightingObserve(uint8_t bus, uint32_t id, uint8_t dlc, const uint8_t
       // 只有从没见过 0x249 的车（无杆）才读这个按钮槽；有杆车一律不碰，
       // 保证有杆那套三连拉 / 推拨杆跟原来一模一样。
       // 读键和长按计时不受「远光爆闪」开关影响：强制远光单独开着也要能长按切换。
-      if (dlc == 8u && !s.stalk.valid
+      if (dlc == 8u && !lightingStalkCarNow()
           && (data[LIGHTING_3C2_D0] & 0x03u) == LIGHTING_3C2_MUX1_SLOT) {
         const bool btnEcho = s.vcLeft.sent
             && (uint32_t)(ms - s.vcLeft.sentMs) < 250u
@@ -337,7 +359,7 @@ static void lightingObserve(uint8_t bus, uint32_t id, uint8_t dlc, const uint8_t
             s.hbLongFired = false;
             s.hsSrc = 2;
           }
-          // 按住满 2.5 秒：切一次 AP 强制远光，本次按住不再重复。
+          // 按住满 1.5 秒：切一次 AP 强制远光，本次按住不再重复。
           // 长按不计入三连计数，顺手把爆闪手势清零，避免「两短一长」凑成三连。
           if (btn && !s.hbLongFired && s.hbDownMs != 0u
               && (uint32_t)(ms - s.hbDownMs) >= LIGHTING_AP_HB_LONGPRESS_MS) {
@@ -355,7 +377,7 @@ static void lightingObserve(uint8_t bus, uint32_t id, uint8_t dlc, const uint8_t
             if (!s.hbLongFired && heldMs < LIGHTING_AP_HB_LONGPRESS_MS && lightingStrobe) {
               const int8_t act = lightingHsGestureFeedPure(
                   s.hsGesture, ms, true, lightingHs2RunningPure(s.hs2), s.hs2.armedAtMs,
-                  LIGHTING_HS_STALKLESS_WINDOW_MS);
+                  LIGHTING_HS_STALKLESS_WINDOW_MS, LIGHTING_HS_STALKLESS_STEP_MS);
               if (act == LIGHTING_HS_ACTION_ARM) lightingHs2ArmAtPure(s.hs2, ms, lightingHsHalfMs);
               else if (act == LIGHTING_HS_ACTION_DISARM) lightingHs2DisarmPure(s.hs2);
             }
@@ -488,10 +510,12 @@ static void lightingService() {
     const bool apHbEligible = lightingPermission && ap;
     lightingAp1RunStepPure(s.run, apHbEligible, false, true, now);
     const bool beam = apHbEligible && s.run.running;
-    // 无杆车强制远光从「开」变「关」时（长按再按一次、AP 断开、开关关掉），
+    // 无杆车强制远光从「开」变「关」时（再长按一次、AP 断开、开关关掉），
     // 必须补一帧把 0x3C2 的远光请求位清掉。不清的话车端会一直以为方向盘
     // 远光键还按着，远光撤不掉。
-    if (s.apHbWasBeam && !beam && s.apHbSrc == 2u && !s.stalk.valid)
+    // 这里不再限定 apHbSrc==2：参考固件（v3.35.3）收尾只看「有没有在闪/在要远光」，
+    // 来源是拨杆还是按键它不管；限定来源会让某些触发路径留下的位清不掉。
+    if (s.apHbWasBeam && !beam && !lightingStalkCarNow())
       s.hs3e9Release = true;
     s.apHbWasBeam = beam;
 
@@ -512,7 +536,14 @@ static void lightingService() {
 
     LightingAp1TopupEventPure event = {};
     bool train = false;
-    if (!beam) lightingAp1PushResetPure(s.train);
+    // 有没有拨杆按车型配置判断，不看总线上有没有 0x249：
+    // 之前这里写死 true，导致 Juniper / Highland 这类无杆车型的
+    // 0x3E9 决策位注入和 0x3C2 按键注入整段被跳过，功能全哑。
+    // 定义提前到补推之前：补推也要按车型截断，不能等它算完才判。
+    const bool isStalkCar = lightingStalkCarNow();
+    // 补推（train）是给 0x249 拨杆通路用的：无杆车根本没有 0x249 模板，
+    // 让它跑只会一直占着 249Owner=AP1 这个位置。参考固件（v3.35.3）在这里就按车型截断。
+    if (!beam || !isStalkCar) lightingAp1PushResetPure(s.train);
     else if (fresh || s.train.left != 0u)
       train = lightingAp1TopupDuePure(s.train, beam, fresh, lit,
           s.carPushMs != 0u && (uint32_t)(now - s.carPushMs) < 120u,
@@ -529,18 +560,17 @@ static void lightingService() {
     // 鸣笛爆闪：逻辑照 v3.35.3 参考实现（70ms 翻相、点一下至少两个来回、松手停）
     const bool hornLevel = lightingHornFlashStepPure(s.horn, lightingHornFlash, now);
     const bool hornActive = s.horn.active;
-    // 爆闪只有 0x249 一路，这里恒按「有拨杆」走法，不再按来源分流。
-    const bool isStalkCar = true;
     // 仲裁顺序同参考实现：手动爆闪 > 鸣笛爆闪 > AP 远光补推
     // 没有 0x249 模板（无杆车）时，鸣笛爆闪改走 0x3C2，这里只管有杆那条。
-    const bool hornOwns249 = s.stalk.valid && (hornActive || s.horn.releaseNeeded);
+    const bool hornOwns249 = isStalkCar && s.stalk.valid
+        && (hornActive || s.horn.releaseNeeded);
     // 强制远光（无杆车长按开的那种）也要落到 0x3C2 的远光请求位上，
     // 所以没有爆闪 / 鸣笛在跑时，电平直接跟 beam 走。
     const bool flashLevel = hs2Run ? hs2Level : (hornActive ? hornLevel : beam);
     const bool flashActive = hs2Run || hornActive;
     // 无杆车（爆闪或鸣笛）：闪停下的那一拍主动补一帧「灭」，别停在亮的半拍上。
     // 强制远光还开着时不补灭，否则会把长按开出来的远光一起清掉。
-    if (s.hs2WasRun && !flashActive && !beam && (s.hsSrc == 2u || !s.stalk.valid))
+    if (s.hs2WasRun && !flashActive && !beam && (s.hsSrc == 2u || !isStalkCar))
       s.hs3e9Release = true;
     s.hs2WasRun = flashActive;
     const bool fogDue = s.fogBurst && now >= s.fogNextMs;
@@ -588,7 +618,7 @@ static void lightingService() {
         }
       }
     } else if (s.hs3e9Release && s.vcLeft.valid
-        && (uint32_t)(now - s.vcLeft.ms) <= 400u
+        && (uint32_t)(now - s.vcLeft.ms) <= 1500u
         && (uint32_t)(now - s.lastBodyAttempt) >= 20u) {
       // 无拨杆：闪停后补一帧把 0x3C2 的远光请求位清零，别停在亮的那半拍。
       send = vcSend = true;
@@ -601,27 +631,32 @@ static void lightingService() {
       s.hs3e9Release = false;
       s.hs3e9Level = false;
       s.horn3e9Sent = false;
-    } else if (flashActive && !isStalkCar && s.body.valid
+    } else if (!isStalkCar && s.body.valid
         && (uint32_t)(now - s.body.ms) <= 1500u
-        && flashLevel != s.hs3e9Level
+        && (flashActive ? (flashLevel != s.hs3e9Level) : (s.hs3e9WasSent && !beam))
         && (uint32_t)(now - s.hs3e9LastMs) >= 5u) {
       // 无拨杆款：方向盘没有拨杆可拉，0x249 那条路走不通，
       // 直接改 DAS 的 0x3E9 决策位：亮半周期写 d1[4:3]=2，灭半周期写 1，
       // 同时清 d3 的 ahlbOverride，避免自动远光把灯抢回去。
+      // 停闪之后还要再补一帧「强制远光关」——参考固件（v3.35.3）就是这么收尾的。
+      // 少了这一帧，0x3E9 会停在最后那个「亮」的决策上，车端可能一直以为要远光。
       send = true;
       out.can_id = LIGHTING_ID_DAS_BODY; out.can_dlc = 8;
       memcpy(out.data, s.body.data, 8);
-      lightingApplyStrobeDecision3E9Pure(out.data, flashLevel);
+      if (flashActive) lightingApplyStrobeDecision3E9Pure(out.data, flashLevel, lightingLowBeamFollowStrobe);
+      else lightingApplyApForcedHighBeamPure(out.data, false, true);
       counter = (s.body.counter + 1u) & 15u;
       out.data[6] = (uint8_t)((out.data[6] & 0x0Fu) | (counter << 4));
       out.data[7] = teslaAdditiveChecksumPure(LIGHTING_ID_DAS_BODY, out.data);
       s.hs3e9LastMs = now;
-      s.hs3e9Level = flashLevel;
+      s.hs3e9Level = flashActive ? flashLevel : false;
+      s.hs3e9WasSent = flashActive;
       if (hornActive) { s.horn3e9Sent = true; s.horn.releaseNeeded = false; }
-    } else if (((hs2Run && s.hsSrc == 2u) || (hornActive && !s.stalk.valid)
-        || (beam && s.apHbSrc == 2u && !s.stalk.valid))
+    } else if (((hs2Run && s.hsSrc == 2u) || (hornActive && !isStalkCar)
+        || (beam && !isStalkCar && !lit))
+        && !blinkerBusy
         && s.vcLeft.valid
-        && (uint32_t)(now - s.vcLeft.ms) <= 400u
+        && (uint32_t)(now - s.vcLeft.ms) <= 1500u
         && (uint32_t)(now - s.hs2LastTxMs)
             >= (hs2Run ? lightingHs2HalfPure(s.hs2) : (beam ? 50u : 20u))) {
       // 无拨杆：爆闪与鸣笛爆闪都写 0x3C2 MUX1 的 d5 bit7（远光请求位），
@@ -633,6 +668,10 @@ static void lightingService() {
           (uint8_t)((out.data[LIGHTING_3C2_D0] & (uint8_t)~0x03u) | LIGHTING_3C2_MUX1_SLOT);
       if (flashLevel) out.data[LIGHTING_3C2_D5] |= LIGHTING_3C2_HIGH_BEAM_SET;
       else out.data[LIGHTING_3C2_D5] &= (uint8_t)~LIGHTING_3C2_HIGH_BEAM_SET;
+      // 近光跟随（照参考固件 v3.35.3）：亮半拍把 d6 bit4 也置上，近光跟着闪。
+      // 灭半拍不清这一位——模板取的是车端原生帧，本来就不带这个位。
+      if (lightingLowBeamFollowStrobe && flashLevel)
+        out.data[LIGHTING_3C2_D6] |= LIGHTING_3C2_BOTH_LAMPS_MASK;
       s.hs2LastTxMs = now;
     } else if (hs2Run && s.hsSrc != 2u && s.stalk.valid
         && (uint32_t)(now - s.stalk.ms) <= 300u

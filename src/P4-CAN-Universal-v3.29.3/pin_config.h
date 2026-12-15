@@ -49,7 +49,7 @@
 #endif
 
 #if HOSTED_SLAVE_IS_C5
-#define HOSTED_SLAVE_NAME "C5"
+#define HOSTED_SLAVE_NAME "C6"
 #else
 #define HOSTED_SLAVE_NAME "C6"
 #endif

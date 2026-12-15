@@ -1008,7 +1008,14 @@ static inline bool lightingMaintenanceEnabledPure(uint8_t cfg4) {
 static constexpr uint32_t LIGHTING_HS_WINDOW_MS = 1500u;
 // 三连手势统一 1.5 秒窗口：拨杆和远光键都用这个值（2026-12-10 车主指定）。
 // 无拨杆款单列常量，方便以后只调一边。
-static constexpr uint32_t LIGHTING_HS_STALKLESS_WINDOW_MS = 1500u;
+// 2026-12-15 按参考固件（v3.35.3）重做无杆三连：那边不是「三下塞进一个总窗口」，
+// 而是「相邻两下间隔 <= 400 ms，且整串不超过 3000 ms」。总窗口只有 1.5 秒时，
+// 手稍微慢一点第三下就落在窗外，计数被清零，表现就是「连按三下没反应」。
+static constexpr uint32_t LIGHTING_HS_STALKLESS_WINDOW_MS = 3000u;
+// 相邻两下的最大间隔，取自参考固件 LIGHTING_HS_STEP_DEFAULT_MS = 400。
+// 用手指连按三下，正常节奏 200~400 ms 一下；超过 400 ms 就当成新手势重新起算，
+// 免得日常按一次远光、隔半秒又按一次，凑巧凑成三连把爆闪打开。
+static constexpr uint32_t LIGHTING_HS_STALKLESS_STEP_MS = 400u;
 static constexpr uint8_t LIGHTING_HS_PULLS_REQUIRED = 3u;
 // A pull is a rising edge; the stalk rests in the idle position between pulls.
 // Three is the operator's own count (the app binds btn 72, "拉3次");
@@ -1322,10 +1329,18 @@ static inline void lightingHsTriplePullResetPure(LightingHsTriplePullPure &s) {
 static inline int8_t lightingHsGestureFeedPure(LightingHsTriplePullPure &s, uint32_t nowMs,
                                                bool upPullEdge, bool master,
                                                uint32_t armedAtMs,
-                                               uint32_t windowMs = LIGHTING_HS_WINDOW_MS) {
+                                               uint32_t windowMs = LIGHTING_HS_WINDOW_MS,
+                                               uint32_t stepMaxMs = 0u) {
   if (!upPullEdge) return LIGHTING_HS_ACTION_NONE;
   if (s.pulls != 0u && (uint32_t)(nowMs - s.lastEdgeMs) < LIGHTING_HS_EDGE_GUARD_MS) {
     return LIGHTING_HS_ACTION_NONE;
+  }
+  // 参考固件（v3.35.3）判两件事：整串不超过 windowMs，且相邻两下不超过 stepMaxMs。
+  // 隔太久的那一下不算同一串，直接从头数——这样既不会因为手慢漏掉第三下，
+  // 也不会把「先用了一下、过一秒又用一下」凑成三连。stepMaxMs 传 0 表示不启用（有杆车照旧）。
+  if (stepMaxMs != 0u && s.pulls != 0u
+      && (uint32_t)(nowMs - s.lastEdgeMs) > stepMaxMs) {
+    s.pulls = 0u;
   }
   s.lastEdgeMs = nowMs;
   // Running train: one pull closes it, but only once the opening gesture has
@@ -1723,10 +1738,19 @@ static inline bool lightingVcleftHighBeamBtnPure(const uint8_t data[8], uint8_t 
          LIGHTING_3C2_HIGH_BEAM_BTN_ON;
 }
 
+// 0x3E9 d0[1:0] 近光请求：1 = ON。参考固件（v3.35.3）爆闪时可以让近光跟着闪，
+// 夜里闪远光才不会只有远处亮、近处一片黑。
+static inline void lightingApplyLowBeamPure(uint8_t data[8], bool on) {
+  if (data == nullptr) return;
+  data[LIGHTING_3E9_D0] = (uint8_t)((data[LIGHTING_3E9_D0] & 0xFCu) | (on ? 0x01u : 0x00u));
+}
+
 // 无拨杆爆闪的 0x3E9 写法：d1[4:3]=2 亮 / 1 灭；亮时连 d1[7:5] 一起清零
 // （DAS 高三位 0 = HIGH_BEAM_ON），并清 ahlbOverride，否则 AHB 会在 10 ms 内
 // 把光抢回去（见上方 2026-11-18 的注释）。加和校验由调用方重算。
-static inline void lightingApplyStrobeDecision3E9Pure(uint8_t data[8], bool lit) {
+// lowBeamFollow：参考固件 v3.35.3 的「近光跟随」，亮灭同时带 0x3E9 d0[1:0]。
+static inline void lightingApplyStrobeDecision3E9Pure(uint8_t data[8], bool lit,
+                                                     bool lowBeamFollow = false) {
   if (data == nullptr) return;
   const uint8_t mask = lit ? (uint8_t)(LIGHTING_3E9_HIGH_BEAM_CLEAR | 0xE0u)
                            : LIGHTING_3E9_HIGH_BEAM_CLEAR;
@@ -1734,6 +1758,7 @@ static inline void lightingApplyStrobeDecision3E9Pure(uint8_t data[8], bool lit)
                                     (lit ? LIGHTING_3E9_HIGH_BEAM_SET : 0x08u));
   data[LIGHTING_3E9_D3] =
       (uint8_t)(data[LIGHTING_3E9_D3] & (uint8_t)~LIGHTING_3E9_AHLB_OVERRIDE_MASK);
+  if (lowBeamFollow) lightingApplyLowBeamPure(data, lit);
 }
 
 static inline void lightingApplyDynamicBrakePure(uint8_t data[8], bool on) {
