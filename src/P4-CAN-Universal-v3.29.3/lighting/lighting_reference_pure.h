@@ -1011,11 +1011,11 @@ static constexpr uint32_t LIGHTING_HS_WINDOW_MS = 1500u;
 // 2026-12-15 按参考固件（v3.35.3）重做无杆三连：那边不是「三下塞进一个总窗口」，
 // 而是「相邻两下间隔 <= 400 ms，且整串不超过 3000 ms」。总窗口只有 1.5 秒时，
 // 手稍微慢一点第三下就落在窗外，计数被清零，表现就是「连按三下没反应」。
-static constexpr uint32_t LIGHTING_HS_STALKLESS_WINDOW_MS = 3000u;
+static constexpr uint32_t LIGHTING_HS_STALKLESS_WINDOW_MS = 2000u;
 // 相邻两下的最大间隔，取自参考固件 LIGHTING_HS_STEP_DEFAULT_MS = 400。
 // 用手指连按三下，正常节奏 200~400 ms 一下；超过 400 ms 就当成新手势重新起算，
 // 免得日常按一次远光、隔半秒又按一次，凑巧凑成三连把爆闪打开。
-static constexpr uint32_t LIGHTING_HS_STALKLESS_STEP_MS = 400u;
+static constexpr uint32_t LIGHTING_HS_STALKLESS_STEP_MS = 0u;
 static constexpr uint8_t LIGHTING_HS_PULLS_REQUIRED = 3u;
 // A pull is a rising edge; the stalk rests in the idle position between pulls.
 // Three is the operator's own count (the app binds btn 72, "拉3次");
