@@ -1033,8 +1033,8 @@ body.setup-active .setupScreen{display:flex}
         <button class="sw" id="hsHornSw" data-frame="鸣笛爆闪" aria-label="鸣笛爆闪"></button>
       </div>
       <div class="row">
-        <div class="lbl">近光跟随<span class="hint" id="hsLowHint">闪远光时近光跟着亮灭</span></div>
-        <button class="sw" id="hsLowSw" data-frame="近光跟随" aria-label="近光跟随"></button>
+        <div class="lbl">近光爆闪<span class="hint" id="hsLowHint">远光爆闪时，近光也跟随爆闪</span></div>
+        <button class="sw" id="hsLowSw" data-frame="近光爆闪" aria-label="近光爆闪"></button>
       </div>
       <div class="row">
 <div class="lbl">后雾灯爆闪<span class="hint" id="hsFogHint">长按右滚轮+左滚轮下滚 20 闪</span></div>
@@ -2696,7 +2696,7 @@ bindToggle('doorCancelSw', async (on) => {
 
     bindToggle('hsLowSw', async (on) => {
       await jpost('/api/lighting/update?lowBeamFollow=' + (on ? 1 : 0));
-      return { kind: '仅配置', frame: '近光跟随', note: on ? '闪远光时近光同步亮灭' : '关闭近光跟随' };
+      return { kind: '仅配置', frame: '近光爆闪', note: on ? '远光爆闪时，近光也跟随爆闪' : '关闭近光爆闪' };
     }, refreshMoreAll);
 
     bindToggle('hsFogSw', async (on) => {

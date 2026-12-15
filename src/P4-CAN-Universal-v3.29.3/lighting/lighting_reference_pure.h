@@ -1748,7 +1748,7 @@ static inline void lightingApplyLowBeamPure(uint8_t data[8], bool on) {
 // 无拨杆爆闪的 0x3E9 写法：d1[4:3]=2 亮 / 1 灭；亮时连 d1[7:5] 一起清零
 // （DAS 高三位 0 = HIGH_BEAM_ON），并清 ahlbOverride，否则 AHB 会在 10 ms 内
 // 把光抢回去（见上方 2026-11-18 的注释）。加和校验由调用方重算。
-// lowBeamFollow：参考固件 v3.35.3 的「近光跟随」，亮灭同时带 0x3E9 d0[1:0]。
+// lowBeamFollow：参考固件 v3.35.3 的「近光爆闪」，亮灭同时带 0x3E9 d0[1:0]。
 static inline void lightingApplyStrobeDecision3E9Pure(uint8_t data[8], bool lit,
                                                      bool lowBeamFollow = false) {
   if (data == nullptr) return;

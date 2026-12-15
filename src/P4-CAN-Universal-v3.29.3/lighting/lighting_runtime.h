@@ -81,7 +81,7 @@ static LightingRuntime lightingState;
 static bool lightingPermission = false;   // apForcedHighBeam
 static bool lightingStrobe = false;       // highBeamStrobe
 static bool lightingHornFlash = false;    // hornFlash：鸣笛爆闪
-// 近光跟随爆闪（照参考固件 v3.35.3）：闪远光时让近光一起亮灭，
+// 近光爆闪（照参考固件 v3.35.3）：闪远光时让近光一起亮灭，
 // 落到 0x3E9 d0[1:0] 和 0x3C2 d6 bit4 两处。默认关，行为与旧固件一致。
 static bool lightingLowBeamFollowStrobe = false;
 static bool lightingRearFogStrobe = false; // 后雾灯手势爆闪：按住右滚轮 + 左滚轮下滚，闪 20 次
@@ -136,7 +136,7 @@ static void lightingSettingsLoad() {
   // 这里不再回读，避免旧配置里存过的「无拨杆」把主通路关掉。
   // 后雾灯手势爆闪的总开关放在 lighting2 的 bit16（旧固件这里是 0；任何非 0 都当开）。
   lightingRearFogStrobe = ((raw2 >> 24) == 0xA5u) && (((raw2 >> 16) & 0x07u) != 0u);
-  // bit20：近光跟随爆闪（参考固件 v3.35.3 的选项）。旧固件这里是 0，默认关。
+  // bit20：近光爆闪（参考固件 v3.35.3 的选项）。旧固件这里是 0，默认关。
   lightingLowBeamFollowStrobe = ((raw2 >> 24) == 0xA5u) && ((raw2 & 0x100000u) != 0u);
   // lighting2：高字节 0xA5 是格式标记，低 16 位才是半周期毫秒。
   // 旧写法把 0x100 标记塞在同一 16 位里，读侧会把 70 读成 326 再退回 70，
@@ -638,7 +638,7 @@ static void lightingService() {
       // 无拨杆款：方向盘没有拨杆可拉，0x249 那条路走不通，
       // 直接改 DAS 的 0x3E9 决策位：亮半周期写 d1[4:3]=2，灭半周期写 1，
       // 同时清 d3 的 ahlbOverride，避免自动远光把灯抢回去。
-      // 有拨杆车只在「近光跟随」打开时进来（照参考固件 v3.35.3 的 else if 分支）：
+      // 有拨杆车只在「近光爆闪」打开时进来（照参考固件 v3.35.3 的 else if 分支）：
       // 0x249 拨杆那条照样发，这里额外发一帧 0x3E9，靠 d0[1:0] 把近光带起来。
       // 停闪之后还要再补一帧「强制远光关」——参考固件（v3.35.3）就是这么收尾的。
       // 少了这一帧，0x3E9 会停在最后那个「亮」的决策上，车端可能一直以为要远光。
@@ -670,7 +670,7 @@ static void lightingService() {
           (uint8_t)((out.data[LIGHTING_3C2_D0] & (uint8_t)~0x03u) | LIGHTING_3C2_MUX1_SLOT);
       if (flashLevel) out.data[LIGHTING_3C2_D5] |= LIGHTING_3C2_HIGH_BEAM_SET;
       else out.data[LIGHTING_3C2_D5] &= (uint8_t)~LIGHTING_3C2_HIGH_BEAM_SET;
-      // 近光跟随（照参考固件 v3.35.3）：亮半拍把 d6 bit4 也置上，近光跟着闪。
+      // 近光爆闪（照参考固件 v3.35.3）：亮半拍把 d6 bit4 也置上，近光跟着闪。
       // 灭半拍不清这一位——模板取的是车端原生帧，本来就不带这个位。
       if (lightingLowBeamFollowStrobe && flashLevel)
         out.data[LIGHTING_3C2_D6] |= LIGHTING_3C2_BOTH_LAMPS_MASK;
