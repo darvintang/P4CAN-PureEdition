@@ -631,13 +631,15 @@ static void lightingService() {
       s.hs3e9Release = false;
       s.hs3e9Level = false;
       s.horn3e9Sent = false;
-    } else if (!isStalkCar && s.body.valid
+    } else if ((!isStalkCar || lightingLowBeamFollowStrobe) && s.body.valid
         && (uint32_t)(now - s.body.ms) <= 1500u
         && (flashActive ? (flashLevel != s.hs3e9Level) : (s.hs3e9WasSent && !beam))
         && (uint32_t)(now - s.hs3e9LastMs) >= 5u) {
       // 无拨杆款：方向盘没有拨杆可拉，0x249 那条路走不通，
       // 直接改 DAS 的 0x3E9 决策位：亮半周期写 d1[4:3]=2，灭半周期写 1，
       // 同时清 d3 的 ahlbOverride，避免自动远光把灯抢回去。
+      // 有拨杆车只在「近光跟随」打开时进来（照参考固件 v3.35.3 的 else if 分支）：
+      // 0x249 拨杆那条照样发，这里额外发一帧 0x3E9，靠 d0[1:0] 把近光带起来。
       // 停闪之后还要再补一帧「强制远光关」——参考固件（v3.35.3）就是这么收尾的。
       // 少了这一帧，0x3E9 会停在最后那个「亮」的决策上，车端可能一直以为要远光。
       send = true;
