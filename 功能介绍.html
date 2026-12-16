@@ -127,7 +127,7 @@
       <span class="chip">版本 v3.29.3</span>
       <span class="chip">C6v3 / C5v3</span>
       <span class="chip">板型 ESP32-P4 · 32 MB</span>
-      <span class="chip">2026-12-14</span>
+      <span class="chip">2026-12-16</span>
     </div>
   </div>
 </header>
@@ -137,7 +137,7 @@
   <!-- ===== 概览 ===== -->
   <div class="stats">
     <div class="stat"><b>7</b><span>功能模块</span></div>
-    <div class="stat"><b>34</b><span>可调开关</span></div>
+    <div class="stat"><b>35</b><span>可调开关</span></div>
     <div class="stat"><b>3</b><span>路 CAN 通道</span></div>
     <div class="stat"><b>500k</b><span>每路速率 bit/s</span></div>
   </div>
@@ -218,16 +218,20 @@
   <!-- ===== 2 灯光功能 ===== -->
   <section id="light">
     <div class="secHead"><span class="no">02</span><h2>灯光功能</h2></div>
-    <p class="secSub">5 个灯光玩法。有拨杆的老款和无拨杆的新款，触发手势不一样，开关里写的就是你这款的操作。</p>
+    <p class="secSub">6 个灯光玩法。有拨杆的老款和无拨杆的新款，触发手势不一样，开关里写的就是你这款的操作。</p>
 
     <div class="card">
       <div class="item">
         <div class="name"><span>强制远光</span></div>
-        <p class="desc">只在 AP 状态下生效。有杆车推一次远光开关；无杆车长按 2.5 秒打开，再长按一次关闭。</p>
+        <p class="desc">只在 AP 状态下生效。有杆车推一次远光开关；无杆车长按 1.5 秒打开，再长按一次关闭。</p>
       </div>
       <div class="item">
         <div class="name"><span>远光爆闪</span></div>
-        <p class="desc">有杆车连拉三次远光键；无杆车短按三次，再一次关闭闪。闪烁速度可选<b>快 / 慢</b>。</p>
+        <p class="desc">有杆车 1.5 秒内连拉三次远光键；无杆车 2 秒内短按三次，再按一下关闭。闪烁速度可选<b>快 / 慢</b>。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>近光爆闪</span></div>
+        <p class="desc">远光爆闪时，近光也跟随爆闪，远近光一起亮更显眼；不想用可以在灯光页单独关掉。</p>
       </div>
       <div class="item">
         <div class="name"><span>鸣笛爆闪</span></div>
