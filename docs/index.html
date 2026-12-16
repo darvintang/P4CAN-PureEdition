@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="P4-CAN 纯净版固件功能介绍：ESP32-P4 车载三路 CAN 模块，34 个可调开关，覆盖辅助驾驶、灯光、自动换挡、优化重启、网络与 OTA 升级，含完整源码与可刷写固件包。">
+<meta name="description" content="P4-CAN 纯净版固件功能介绍：ESP32-P4 车载三路 CAN 模块，35 个可调开关，覆盖辅助驾驶、灯光、自动换挡、优化重启、网络与 OTA 升级，含完整源码与可刷写固件包。">
 <meta name="keywords" content="ESP32-P4,CAN总线,CAN bus,车载CAN模块,三路CAN,500kbit,OTA升级,固件,Arduino,ESP-IDF,车身诊断,嵌入式,开源固件">
 <meta name="author" content="ldchenzee">
 <meta name="robots" content="index,follow">
@@ -11,14 +11,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="P4-CAN 纯净版">
 <meta property="og:title" content="P4-CAN 纯净版 · 固件功能介绍">
-<meta property="og:description" content="ESP32-P4 车载三路 CAN 模块固件：34 个可调开关，网页配置 + OTA 升级，含完整源码与固件包。">
+<meta property="og:description" content="ESP32-P4 车载三路 CAN 模块固件：35 个可调开关，网页配置 + OTA 升级，含完整源码与固件包。">
 <meta property="og:url" content="https://ldchenzee.github.io/P4CAN-PureEdition/">
 <meta property="og:image" content="https://ldchenzee.github.io/P4CAN-PureEdition/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="P4-CAN 纯净版 · 固件功能介绍">
-<meta name="twitter:description" content="ESP32-P4 车载三路 CAN 模块固件，34 个可调开关，源码 + 固件。">
+<meta name="twitter:description" content="ESP32-P4 车载三路 CAN 模块固件，35 个可调开关，源码 + 固件。">
 <meta name="twitter:image" content="https://ldchenzee.github.io/P4CAN-PureEdition/assets/social-preview.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"P4-CAN 纯净版固件","softwareVersion":"v3.29.3","applicationCategory":"DeveloperApplication","operatingSystem":"ESP32-P4","url":"https://ldchenzee.github.io/P4CAN-PureEdition/","codeRepository":"https://github.com/ldchenzee/P4CAN-PureEdition","author":{"@type":"Person","name":"ldchenzee"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}
@@ -167,7 +167,7 @@
         <span class="chip">版本 v3.29.3</span>
         <span class="chip">C6v3 / C5v3</span>
         <span class="chip">板型 ESP32-P4 · 32 MB</span>
-        <span class="chip">2026-12-14</span>
+        <span class="chip">2026-12-16</span>
       </div>
       <div class="cta">
         <a class="btn primary" href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">下载固件</a>
@@ -187,7 +187,7 @@
   <!-- ===== 概览 ===== -->
   <div class="stats">
     <div class="stat"><b>7</b><span>功能模块</span></div>
-    <div class="stat"><b>34</b><span>可调开关</span></div>
+    <div class="stat"><b>35</b><span>可调开关</span></div>
     <div class="stat"><b>3</b><span>路 CAN 通道</span></div>
     <div class="stat"><b>500k</b><span>每路速率 bit/s</span></div>
   </div>
@@ -287,16 +287,20 @@
   <!-- ===== 2 灯光功能 ===== -->
   <section id="light">
     <div class="secHead"><span class="no">02</span><h2>灯光功能</h2></div>
-    <p class="secSub">5 个灯光玩法。有拨杆的老款和无拨杆的新款，触发手势不一样，开关里写的就是你这款的操作。</p>
+    <p class="secSub">6 个灯光玩法。有拨杆的老款和无拨杆的新款，触发手势不一样，开关里写的就是你这款的操作。</p>
 
     <div class="card">
       <div class="item">
         <div class="name"><span>强制远光</span></div>
-        <p class="desc">只在 AP 状态下生效。有杆车推一次远光开关；无杆车长按 2.5 秒打开，再长按一次关闭。</p>
+        <p class="desc">只在 AP 状态下生效。有杆车推一次远光开关；无杆车长按 1.5 秒打开，再长按一次关闭。</p>
       </div>
       <div class="item">
         <div class="name"><span>远光爆闪</span></div>
-        <p class="desc">有杆车连拉三次远光键；无杆车短按三次，再一次关闭闪。闪烁速度可选<b>快 / 慢</b>。</p>
+        <p class="desc">有杆车 1.5 秒内连拉三次远光键；无杆车 2 秒内短按三次，再按一下关闭。闪烁速度可选<b>快 / 慢</b>。</p>
+      </div>
+      <div class="item">
+        <div class="name"><span>近光爆闪</span></div>
+        <p class="desc">远光爆闪时，近光也跟随爆闪，远近光一起亮更显眼；不想用可以在灯光页单独关掉。</p>
       </div>
       <div class="item">
         <div class="name"><span>鸣笛爆闪</span></div>
@@ -467,6 +471,10 @@
     <p class="secSub">最近这次改了什么，按时间倒序；更早的提交在仓库里可查。</p>
     <div class="card">
       <ul class="log">
+        <li>
+          <span class="v">v3.29.3</span><span class="d">2026-12-16</span>
+          <p>灯光页新增<b>近光爆闪</b>开关：远光爆闪时，近光也跟随爆闪；无杆车强制远光长按改为 1.5 秒；无杆车远光爆闪改为 2 秒内按满三下即可触发，有杆车 1.5 秒内连拉三次。</p>
+        </li>
         <li>
           <span class="v">v3.29.3</span><span class="d">2026-12-14</span>
           <p>优化重启拆成两条讲：<b>模块比车机先开机</b>（上车少一次重启）、<b>P 挡停车被动补发</b>（P 挡频繁重启也压住）；选车页加「三路 CAN 引脚」自动检测；界面按车型中性化改写，车型只分 A–E 五类。</p>
