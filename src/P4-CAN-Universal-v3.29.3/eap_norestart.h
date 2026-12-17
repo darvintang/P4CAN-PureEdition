@@ -33,8 +33,7 @@
 #define EAP_NR_PARK_MID_PERIOD_MS  2000u  // 中速段 2 秒 1 帧，到约 41 秒
 #define EAP_NR_PARK_LATE_PERIOD_MS 5000u  // 第 26–40 帧 5 秒 1 帧，到约 116 秒
 #define EAP_NR_PARK_MAX_FRAMES     40u    // 每个 P 档会话最多 40 帧（2 分钟窗口）
-#define EAP_NR_BOOT_FRAMES          10u    // 开机最优先补发帧数
-#define EAP_NR_BOOT_GAP_MS          20u    // 开机补发帧间隔
+#define EAP_NR_BOOT_FRAMES          10u    // 开机最优先补发帧数（一次连续入队，不阻塞）
 
 static volatile bool eapNrEnabled = false;
 static uint8_t eapNrFrame[8] = {};
@@ -104,10 +103,12 @@ static void eapNrLoad() {
 }
 
 // ── 开机最优先补发 ───────────────────────────────────────────
-// 在 CAN 任务启动前调用：此时 CAN B 已上线，但还没有任何 RX 帧把发送
-// 屏障标成 fresh，普通 canTxTwaiTransmit() 会被新鲜度闸门拒绝。这里用
-// boot 专用发送路径补 10 帧，抢在车机 MCU 读取 DAS 配置之前把缓存的
-// 0x331 放到总线上；之后由 eapNrTick() 接着走 40 帧 P 档窗口。
+// 在 CAN B 刚装好、CAN 任务还没启动时调用（此时其他两路 CAN、WiFi、其余功能
+// 配置都还没加载）：还没有任何 RX 帧把发送屏障标成 fresh，普通
+// canTxTwaiTransmit() 会被新鲜度闸门拒绝。这里走 boot 专用发送路径
+// （p4CanSendBBoot：只认 CAN B 自己的句柄，不要求三路全在线），把缓存的
+// 0x331 一次连续塞进 CAN B 发送队列就返回，不 delay，不阻塞 setup；
+// 之后由 eapNrTick() 接着走 40 帧 P 档窗口。
 static void eapNrBootPrime() {
   if (eapNrBootPrimeDone) return;
   eapNrBootPrimeDone = true;
@@ -133,7 +134,6 @@ static void eapNrBootPrime() {
     } else {
       eapNrBootFail++;
     }
-    if ((uint8_t)(i + 1u) < EAP_NR_BOOT_FRAMES) delay(EAP_NR_BOOT_GAP_MS);
   }
   if (sent) {
     const uint32_t now = (uint32_t)millis();

@@ -456,10 +456,11 @@ static esp_err_t canTxTwaiTransmit(
   return canTxTwaiTransmitWithMask(msg, expectedEpoch, CAN_TX_FRESH_BOTH);
 }
 
-// Boot-only priority path. CAN B is online but no RX frame has marked the
-// recovery epoch fresh yet, so the normal freshness barrier would reject the
-// first EAP frame. This path keeps the epoch/admin/TWAI guards but skips only
-// the freshness mask; it is used once, before the CAN tasks start.
+// Boot-only priority path. Called right after CAN B is installed, before the
+// other two controllers / CAN tasks / WiFi exist, so no RX frame has marked the
+// recovery epoch fresh yet. This path keeps the epoch/admin/TWAI guards but
+// skips the freshness mask and p4CanAllRunning() (only CAN B's own handle is
+// required); it is used once, before the CAN tasks start.
 static esp_err_t canTxTwaiBootTransmit(
     const twai_message_t *msg, uint32_t expectedEpoch) {
   if (!msg) return ESP_ERR_INVALID_ARG;
@@ -474,7 +475,7 @@ static esp_err_t canTxTwaiBootTransmit(
   esp_err_t err = ESP_ERR_INVALID_STATE;
   if (!canTxAdministrativeHold && twaiReady &&
       canTxBarrierState.epoch == expectedEpoch)
-    err = p4CanSendB(msg, 0);
+    err = p4CanSendBBoot(msg);
   xSemaphoreGive(canTxBarrierMutex);
   canBTraceRecordTx(msg, err, CAN_TX_TRACE_SOURCE_DEFAULT);
   return err;

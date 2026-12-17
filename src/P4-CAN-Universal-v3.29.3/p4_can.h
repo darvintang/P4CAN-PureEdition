@@ -191,3 +191,15 @@ static esp_err_t p4CanSendB(const twai_message_t *f, TickType_t wait = 0) {
   else __atomic_add_fetch(&p4CanTxRejected[bus], 1U, __ATOMIC_RELAXED);
   return err;
 }
+
+// Boot-only：开机补发 0x331 时只装了 CAN B（另外两路还没装，extra 也还没收过帧，
+// p4CanAllRunning() 必然为 false）。这里只认 CAN B 自己的句柄，不要求三路全在线。
+static esp_err_t p4CanSendBBoot(const twai_message_t *f) {
+  const uint8_t bus = p4CanBusB();
+  if (!f || f->data_length_code > 8 || f->identifier > (f->extd ? 0x1fffffffUL : 0x7ffUL)) return ESP_ERR_INVALID_ARG;
+  if (bus >= P4_CAN_COUNT || !p4CanOnline[bus] || !p4CanHandles[bus]) return ESP_ERR_INVALID_STATE;
+  const esp_err_t err = twai_transmit_v2(p4CanHandles[bus], f, 0);
+  if (err == ESP_OK) __atomic_add_fetch(&p4CanTxAccepted[bus], 1U, __ATOMIC_RELAXED);
+  else __atomic_add_fetch(&p4CanTxRejected[bus], 1U, __ATOMIC_RELAXED);
+  return err;
+}

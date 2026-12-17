@@ -130,6 +130,9 @@ static void nvsDeferredBootTask(void *) {
 // WiFi/ESP-Hosted 初始化最慢（SDIO 握手 + C6 启动，通常 0.4~1.2 秒）。
 // 放到独立任务里跟 CAN/NVS 初始化并行跑，把这整段从开机关键路径上摘掉。
 static void p4BootNetTask(void *) {
+  // 中继意图要在 WiFi 模式选择（AP / AP+STA）之前恢复。原来是 setup 主路径开头读，
+  // 现在挪到后台任务里，开机补发 0x331 的关键路径上少一次 NVS 读。
+  p4UpLoad();
   // 与 CAN 初始化并行的后台活：DNS 过滤配置读取（一次 NVS 打开 + 两条名单字符串，
   // 首次升级还可能写一次默认值）和过滤任务启动。热点没起来之前它本来不干活。
   p4FltLoad();
@@ -227,7 +230,6 @@ void setup() {
     }
   }
 
-  p4UpLoad();  // NVS ready: restore Wi-Fi uplink intent before AP starts
   // 启动/欠压计数：NVS 就绪后累加，P 档重启后可在 /api/system/stats 看是 BROWNOUT 还是软复位。
   {
     CheckedPreferences dbg;
@@ -258,6 +260,7 @@ void setup() {
     P4CAN_SERIAL_PRINTF("PROFILE SETUP MODE profile=%u nvsError=%s migrationNotice=%s\n",
                   (unsigned)activeVehicleProfile, vehicleProfileNvsError ? "YES" : "NO",
                   vehicleProfileMigrationNotice ? "YES" : "NO");
+    p4UpLoad();  // 中继意图要在 WiFi 模式选择前恢复（正常路径已挪进 p4BootNetTask）
     wifiApBootStart();
     powerModeApplyWifi();
     BaseType_t retWeb = xTaskCreatePinnedToCore(webTask, "web", 8192, nullptr, 1, &webTaskHandle, 0);
@@ -275,31 +278,67 @@ void setup() {
                 activeProfileCanBName(),
                 turnSignalVariantName(activeTurnSignalVariant));
 
+  // ==== 开机提速：0x331 补发优先 ====
+  // 先只加载补发依赖的配置（封禁车辆 / 召唤恢复 / 0x331 缓存），CAN B 装好立刻补发；
+  // 其余功能配置、WiFi 后台任务和另外两路 CAN 都排在补发之后。
+  nvsSchemaRead();
+  (void)(featureConfigMigrateToSchema2() && featureConfigMigrateToSchema3());
+  featureCfgLoad();
+  // 优化重启 Bug：开关状态 + 0x331 缓存从 NVS 恢复（此前只写不读，重启必回默认）。
+  // 必须赶在 CAN B 补发之前调，否则首帧可能带着默认值跑。
+  eapNrLoad();
+
+  // 引脚映射必须先载入：p4CanInstall 直接使用 p4CanTxPins/p4CanRxPins。
+  P4CAN_SERIAL_PRINTLN("Driver-wake power detected. Starting CAN B for earliest 0x331...");
+  p4CanGpioLoadAtBoot();
+  P4CAN_SERIAL_PRINTF("CAN GPIO TX %d/%d/%d RX %d/%d/%d%s\n",
+      p4CanTxPins[0], p4CanTxPins[1], p4CanTxPins[2],
+      p4CanRxPins[0], p4CanRxPins[1], p4CanRxPins[2],
+      p4CanGpioLastError[0] ? " (fallback)" : "");
+  // 只先装 CAN B（0x331 走 chassis = 逻辑 B）：不等另外两路控制器，装好马上补发。
+  const bool canBReady = p4CanInstall(p4CanBusB(), canUsbPassive(), TWAI_TX_QUEUE_LEN);
+  twaiReady = canBReady && p4CanOnline[p4CanBusB()];
+  Serial.printf("[P4-CAN] CAN%u %s TWAI%u TX%d RX%d %s: %s\n", (unsigned)(p4CanBusB() + 1),
+      p4CanNames[p4CanBusB()], (unsigned)p4CanBusB(), p4CanTxPins[p4CanBusB()],
+      p4CanRxPins[p4CanBusB()],
+      canUsbPassive() ? "LISTEN_ONLY" : "NORMAL", esp_err_to_name(p4CanInitError[p4CanBusB()]));
+  // 开机最优先补发：CAN B 刚上线、RX 任务还没启动、其他两路还没装、WiFi 还没起，
+  // 先把缓存的 0x331 一次连续入队，抢在车机 MCU 读取 DAS 配置之前。
+  eapNrBootPrime();
+  canTwaiResetErrorAlertWindow();
+  bool allCanReady = canBReady;
+  for (uint8_t bus = 0; bus < P4_CAN_COUNT; ++bus) {
+    if (bus == p4CanBusB()) continue;
+    const bool ready = p4CanInstall(bus, canUsbPassive(), 32);
+    allCanReady = ready && allCanReady;
+    Serial.printf("[P4-CAN] CAN%u %s TWAI%u TX%d RX%d %s: %s\n", bus + 1,
+        p4CanNames[bus], bus, p4CanTxPins[bus], p4CanRxPins[bus],
+        canUsbPassive() ? "LISTEN_ONLY" : "NORMAL", esp_err_to_name(p4CanInitError[bus]));
+  }
+  nativeAReady = p4CanOnline[p4CanBusA()];
+  if (!allCanReady) restartP4CanSafely();
+  canInitTime = millis();
+  bootCaptureMarkOnce(&bootCapCanInitDoneMs);
+
   // ==== 开机提速：WiFi 从这一刻起在独立任务里并行初始化 ====
-  // 放在这里而不是更早，是因为必须等 NVS 就绪（wifiApLoadConfig 要读 wifiap 命名空间），
-  // 同时避开上面的 setup-mode 分支（那条路径本来就同步起热点）。
+  // 0x331 已经补发完，WiFi 慢的那段（SDIO 握手 + C6 启动）只和后面的配置加载、
+  // CAN 任务启动并行。必须等 NVS 就绪（wifiApLoadConfig 要读 wifiap 命名空间）。
   // 优先级 1、绑 core 0：低于 CAN 接收任务（2~3），不会抢占 CAN 时序。
   {
     BaseType_t retNet = xTaskCreatePinnedToCore(p4BootNetTask, "netBoot", 8192, nullptr, 1, nullptr, 0);
     if (retNet != pdPASS) {
       P4CAN_SERIAL_PRINTLN("[BOOT] netBoot task creation failed; WiFi/DNS filter will start inline");
+      p4UpLoad();
       p4FltLoad();
       if (!p4FltStartTask())
         P4CAN_SERIAL_PRINTLN("[P4-CAN WiFi] DNS filter task creation failed");
     }
   }
 
-  // Load configs. Universal v3.x starts from a full fresh NVS on first Universal boot,
-  // so only the Universal schema/default interpretation is required here.
-  nvsSchemaRead();
-  (void)(featureConfigMigrateToSchema2() && featureConfigMigrateToSchema3());
-  featureCfgLoad();
+  // 其余功能配置（都不挡 0x331 补发）。
   continuousApControlLoad();
   nagCfgLoad();
   summonCfgLoad();
-  // 优化重启 Bug：开关状态 + 0x331 缓存从 NVS 恢复（此前只写不读，重启必回默认）。
-  // 必须在 CAN 任务起来之前调，否则首帧可能带着默认值跑。
-  eapNrLoad();
   fsdHideLoad();
   ulcCfgLoadAndMigrate();
   lightingSettingsLoad();
@@ -343,35 +382,8 @@ void setup() {
                 s3xyAutoEnabled ? "true" : "false",
                 (unsigned)s3xyRegisteredCount(), (unsigned)S3XY_MAX_DEVICES);
 
-  // Board power-on is treated as the wake signal for RX.
-  // Existing per-feature validity gates still control every injection/TX path.
-  P4CAN_SERIAL_PRINTLN("Driver-wake power detected. Starting CAN init immediately...");
-
-  // Match the reference's physical controller order, regardless of profile.
-  // 引脚映射必须在此处载入：p4CanInstall 直接使用 p4CanTxPins/p4CanRxPins。
-  p4CanGpioLoadAtBoot();
-  P4CAN_SERIAL_PRINTF("CAN GPIO TX %d/%d/%d RX %d/%d/%d%s\n",
-      p4CanTxPins[0], p4CanTxPins[1], p4CanTxPins[2],
-      p4CanRxPins[0], p4CanRxPins[1], p4CanRxPins[2],
-      p4CanGpioLastError[0] ? " (fallback)" : "");
-  bool allCanReady = true;
-  for (uint8_t bus = 0; bus < P4_CAN_COUNT; ++bus) {
-    const bool ready = p4CanInstall(bus, canUsbPassive(),
-        bus == p4CanBusB() ? TWAI_TX_QUEUE_LEN : 32);
-    allCanReady = ready && allCanReady;
-    Serial.printf("[P4-CAN] CAN%u %s TWAI%u TX%d RX%d %s: %s\n", bus + 1,
-        p4CanNames[bus], bus, p4CanTxPins[bus], p4CanRxPins[bus],
-        canUsbPassive() ? "LISTEN_ONLY" : "NORMAL", esp_err_to_name(p4CanInitError[bus]));
-  }
-  nativeAReady = p4CanOnline[p4CanBusA()];
-  twaiReady = p4CanOnline[p4CanBusB()];
-  if (!allCanReady) restartP4CanSafely();
-  // 开机最优先补发：CAN B 刚上线、RX 任务还没启动，先把缓存的 0x331
-  // 放到总线上，抢在车机 MCU 读取 DAS 配置之前。
-  eapNrBootPrime();
-  canTwaiResetErrorAlertWindow();
-  canInitTime = millis();
-  bootCaptureMarkOnce(&bootCapCanInitDoneMs);
+  // CAN B 的 0x331 开机补发已在配置加载之前完成（见上面「0x331 补发优先」）。
+  // 这里只负责把三路 CAN 的接收/监督任务拉起来。
   if (!recoveryStartCanTasks()) restartP4CanSafely();
   if (xTaskCreatePinnedToCore(lightingTask, "lighting", 4096, nullptr, 1, nullptr, 0) != pdPASS) restartP4CanSafely();
   // 自动换挡服务任务：与参考工程同参数（12 KB 栈、优先级 2、core 0）
