@@ -127,7 +127,7 @@
       <span class="chip">版本 v3.29.3</span>
       <span class="chip">C6v3 / C5v3</span>
       <span class="chip">板型 ESP32-P4 · 32 MB</span>
-      <span class="chip">2026-12-16</span>
+      <span class="chip">2026-12-17</span>
     </div>
   </div>
 </header>
@@ -294,11 +294,13 @@
   <!-- ===== 4 优化重启 ===== -->
   <section id="boot">
     <div class="secHead"><span class="no">04</span><h2>优化重启</h2></div>
-    <p class="secSub">模块比车机起得快、P 挡停车被动补发，专治上车和 P 挡的反复重启。</p>
+    <p class="secSub">把模块上电压到最快，先补发 0x331 再干别的，专治上车和 P 挡的反复重启。</p>
     <div class="card">
       <div class="item">
         <div class="name"><span>模块比车机先开机</span><span class="badge opt">默认开</span></div>
-        <p class="desc">模块上电 6 秒能开网页、0.3 秒就开始发帧，车机还在启动阶段模块已经就位，并先补发 10 帧。<b>上车这一步就少一次重启</b>：车机起来时看到的是一条本来就在的总线，不会因为「模块掉线」再重来一遍。</p>
+        <p class="desc"><b>极限压缩上电时间：</b>去掉开机阶段的 USB 串口等待和固定空等，开机计数等写 Flash 的操作延后到服务就绪之后，Wi-Fi 初始化放进独立后台任务和后续配置加载并行。实测约 0.3 秒开始发帧，约 6 秒热点网页可连。</p>
+        <p class="desc"><b>启动与补发顺序：</b>上电 → 初始化 NVS → 只加载补发必需的配置（功能开关、召唤恢复缓存、引脚定义）→ <b>只先装 0x331 走的 CAN B</b> → 立刻连续补 10 帧 0x331 → 再装另外两路 CAN → 后台并行起 Wi-Fi → 加载其余配置、启动 CAN 接收 / 监控 / 灯光 / 换挡任务 → 打开配置网页。补发不等 Wi-Fi、不等其他两路 CAN、不等 CAN 接收任务，帧间也不再插 20 ms 延时。</p>
+        <p class="desc"><b>结果：</b>模块比车机先开机，车机起来时看到的是一条本来就在的总线，不会因为「模块掉线」再重来一遍，<b>上车这一步就少一次重启</b>。</p>
       </div>
       <div class="item">
         <div class="name"><span>P 挡停车被动补发</span><span class="badge opt">默认开</span></div>
@@ -409,7 +411,7 @@
   </section>
 
   <footer>
-    P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3 功能说明 · 2026-12-14<br>
+    P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3 功能说明 · 2026-12-17<br>
     内容按固件设置页逐项核对整理；功能以实际刷入版本为准。
   </footer>
 
