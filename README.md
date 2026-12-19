@@ -174,6 +174,23 @@ esptool.py --chip esp32p4 -p <串口> -b 460800 write_flash 0x0 P4CAN-C6-FULL.bi
 
 工程在 `src/P4-CAN-Universal-v3.29.3`，依赖 **ESP32 Arduino core 3.3.12**。
 
+本地脚本（从仓库根目录执行，需 `python3`、`arduino-cli` 和 Arduino-ESP32 3.3.12）：
+
+```bash
+./bin/build.sh --check       # 检查 C6 SDK 和工具链
+./bin/build.sh               # 编译 C6
+./bin/build.sh --c5          # 编译 C5
+./bin/update.sh --dry-run    # 检查最新 C6 OTA，不连接设备
+./bin/update.sh              # USB 更新最新 C6 OTA，写入前确认
+./bin/update.sh bin/product/<固件.bin>  # C5 或 FULL 必须显式指定
+```
+
+SDK 分别放在 `third_party/p4c6/postv3`、`third_party/p4c5/postv3`，也可用 `--sdk <目录>` 指定；SDK 不纳入 Git，克隆后需另行复制。脚本会核对 SDK 校验清单，不下载依赖。
+`bin/build.sh` 同时注入 Hosted 配置的 linker wrap 参数：C5 保留 20 MHz SDIO，C6 保持 SDK 默认时钟；直接用 Arduino IDE 编译需另配 `-Wl,--wrap=esp_hosted_sdio_set_config` 链接参数。
+编译在 `build_variants/work` 的隔离副本进行，原始源码不变；产物位于 `bin/product/Edition-P4C{5,6}-<时间>-REV3-32-{O,F}.bin`（O 为 OTA，F 为 FULL）。
+更新支持 `--port <串口>`、`--baud <波特率>`、`--ota app0|app1`；默认读取设备当前启动槽后覆盖该槽，FULL 会覆盖分区表及配置数据。
+
+
 - 目标芯片：`ESP32-P4 rev postv3`，`FlashSize=32M`，分区 `app5M_fat24M_32MB`
 - C6 版：`HOSTED_SLAVE_IS_C5 0`，用原厂 `libespressif__esp_hosted.a`
 - C5 版：`HOSTED_SLAVE_IS_C5 1`，原厂库 + C5 补丁对象重新链接

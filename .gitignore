@@ -1,0 +1,4 @@
+/build_variants/
+/bin/product/*.bin
+/third_party/
+__pycache__/

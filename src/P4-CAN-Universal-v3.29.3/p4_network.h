@@ -39,13 +39,6 @@ static bool p4NetworkPrepare() {
 #endif
   p4NetworkPinsReady = hostedSetPins(HOSTED_CLK, HOSTED_CMD, HOSTED_D0,
       HOSTED_D1, HOSTED_D2, HOSTED_D3, HOSTED_RESET);
-#if HOSTED_SLAVE_IS_C5
-  if (P4CAN_SDIO_CLK_KHZ) {
-    const bool clkOk = hostedSetSdioClock(P4CAN_SDIO_CLK_KHZ);
-    Serial.printf("[P4-CAN WiFi] SDIO clock %lu kHz -> %s (applied inside hostedInit)\n",
-        (unsigned long)P4CAN_SDIO_CLK_KHZ, clkOk ? "queued" : "rejected");
-  }
-#endif
   Serial.printf("[P4-CAN WiFi] Slave=%s SDIO CLK%d CMD%d D0%d D1%d D2%d D3%d RST%d -> %s\n",
       HOSTED_SLAVE_NAME, HOSTED_CLK, HOSTED_CMD, HOSTED_D0, HOSTED_D1, HOSTED_D2,
       HOSTED_D3, HOSTED_RESET, p4NetworkPinsReady ? "OK" : "FAILED");
