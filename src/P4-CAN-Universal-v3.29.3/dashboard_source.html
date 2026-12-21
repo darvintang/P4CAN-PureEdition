@@ -791,7 +791,7 @@ body.setup-active .setupScreen{display:flex}
   <section class="page active" id="p-home">
     <div class="card">
       <div class="cardHead">
-        <div><h2><i class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 17.4a8.6 8.6 0 1 1 16.8 0"/><path d="m12 15.2 4-4.6"/><circle cx="12" cy="16.4" r="1.5"/></svg></i>车辆状态</h2><p class="sub">Model Y · 三路 CAN：车身 / 底盘 / 扩展</p></div>
+        <div><h2><i class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 17.4a8.6 8.6 0 1 1 16.8 0"/><path d="m12 15.2 4-4.6"/><circle cx="12" cy="16.4" r="1.5"/></svg></i>车辆状态</h2><p class="sub" id="homeVehSub">正在读取车型配置…</p></div>
         <span class="tag ok" id="onlineTag">在线</span>
       </div>
       <div class="grid">
@@ -2236,6 +2236,17 @@ body.setup-active .setupScreen{display:flex}
     const b = S.bms || {};
     const t = f.cantraffic || {};
     const s = f.safety || {};
+    const hp = S.prof || {};
+    if (hp.profile) {
+      const hspec = SETUP_PROFILES[hp.profile] || null;
+      const hname = hp.profileName || (hspec && hspec.name) || '已配置车型';
+      const hroute = (hspec && hspec.route)
+        ? hspec.route
+        : ['CAN A ' + (hp.canA || '—'), 'CAN B ' + (hp.canB || '—'), '扩展 ' + (hp.canExtra || '—')].join(' · ');
+      txt('homeVehSub', hname + ' · ' + hroute);
+    } else {
+      txt('homeVehSub', '未配置车型');
+    }
 
     const speed = s.speedValid ? Math.round(Number(s.speedCentiKph) / 100) : null;
     txt('speedV', speed == null ? '—' : String(speed));

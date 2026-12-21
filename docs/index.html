@@ -167,7 +167,7 @@
         <span class="chip">版本 v3.29.3</span>
         <span class="chip">C6v3 / C5v3</span>
         <span class="chip">板型 ESP32-P4 · 32 MB</span>
-        <span class="chip">2026-12-17</span>
+        <span class="chip">2026-12-20</span>
       </div>
       <div class="cta">
         <a class="btn primary" href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">下载固件</a>
@@ -474,6 +474,10 @@
     <div class="card">
       <ul class="log">
         <li>
+          <span class="v">v3.29.3</span><span class="d">2026-12-20</span>
+          <p>首页「车辆状态」车型改为读取当前保存的车型配置，不再写死；切换车型后同步显示对应车型与三路 CAN 路由。</p>
+        </li>
+        <li>
           <span class="v">v3.29.3</span><span class="d">2026-12-17</span>
           <p>优化重启再提速：极限压缩模块上电开机时间，<b>CAN B 一上线就连续补发 10 帧 0x331</b>，不等另外两路 CAN、不等 Wi-Fi，也不再加帧间延时；Wi-Fi 改为后台并行启动。</p>
         </li>
@@ -506,7 +510,7 @@
   </section>
 
   <footer>
-    <div><b>P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3</b> · 本页最后更新 2026-12-17</div>
+    <div><b>P4-CAN 纯净版 v3.29.3 · C6v3 / C5v3</b> · 本页最后更新 2026-12-20</div>
     <div>内容按固件设置页逐项核对整理；功能以实际刷入版本为准，未接车时数据位显示「—」。</div>
     <div><a href="https://github.com/ldchenzee/P4CAN-PureEdition">源码仓库</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition/releases">固件下载</a> · <a href="https://github.com/ldchenzee/P4CAN-PureEdition#readme">使用说明</a> · <a href="#top">回到顶部 ↑</a></div>
     <div class="src">底层能力以上游 <a href="https://github.com/06066060606060/P4can-universal-unlock">06066060606060/P4can-universal-unlock</a> 为基础整理；本项目与任何汽车制造商均无关联。</div>
